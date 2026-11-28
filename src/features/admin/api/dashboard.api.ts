@@ -11,12 +11,14 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../../lib/firebase/firestore';
 import {
+  APP_ENV,
   INFO_MESSAGE_DOC_ID,
   MODULES_COLLECTION,
   QUESTIONS_COLLECTION,
   SETTINGS_COLLECTION,
 } from '../../../utils/constants';
 import type { AdminCounter, InfoMessage } from '../types/dashboard.types';
+import { isSessionFromEnv } from '../utils/dashboard.utils';
 
 const COUNTER_COLLECTIONS: Record<AdminCounter, string> = {
   questions: QUESTIONS_COLLECTION,
@@ -36,12 +38,17 @@ export const getCollectionCount = async (counter: AdminCounter): Promise<number>
  * needs the admin collection-group rule and the collection-group index on
  * `timestamp` (see firestore.rules / firestore.indexes.json).
  * Visitors' quizzes are not stored, so they are not counted.
+ *
+ * Dev and prod share this collection, so only sessions of the current
+ * environment are kept (see `isSessionFromEnv`). Firestore cannot query a
+ * missing field, hence the client-side filter.
  */
 export const getQuizTimestampsSince = async (since: Date): Promise<number[]> => {
   const snapshot = await getDocs(
     query(collectionGroup(db, 'quizSessions'), where('timestamp', '>=', since.getTime())),
   );
   return snapshot.docs
+    .filter((d) => isSessionFromEnv(d.get('env'), APP_ENV))
     .map((d) => d.get('timestamp'))
     .filter((ts): ts is number => typeof ts === 'number');
 };

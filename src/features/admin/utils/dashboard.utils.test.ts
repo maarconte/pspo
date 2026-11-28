@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Timestamp } from 'firebase/firestore';
-import { buildDailyQuizSeries, getWindowStart, isInfoMessageLive, toDayKey } from './dashboard.utils';
+import {
+  buildDailyQuizSeries,
+  getWindowStart,
+  isInfoMessageLive,
+  isSessionFromEnv,
+  toDayKey,
+} from './dashboard.utils';
 
 const ts = (date: Date) => ({ toDate: () => date }) as unknown as Timestamp;
 
@@ -54,5 +60,13 @@ describe('dashboard utils', () => {
     it('expires 30 days after publication', () => {
       expect(isInfoMessageLive({ isPublished: true, publishedAt: ts(new Date(2026, 9, 29, 15, 30)) }, now)).toBe(false);
     });
+  });
+
+  it('keeps only sessions of the current environment, untagged ones counting as prod', () => {
+    expect(isSessionFromEnv('prod', 'prod')).toBe(true);
+    expect(isSessionFromEnv(undefined, 'prod')).toBe(true);
+    expect(isSessionFromEnv('dev', 'prod')).toBe(false);
+    expect(isSessionFromEnv('dev', 'dev')).toBe(true);
+    expect(isSessionFromEnv(undefined, 'dev')).toBe(false);
   });
 });

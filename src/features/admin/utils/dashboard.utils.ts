@@ -1,4 +1,4 @@
-import { INFO_MESSAGE_LIFETIME_DAYS } from '../../../utils/constants';
+import { INFO_MESSAGE_LIFETIME_DAYS, type AppEnv } from '../../../utils/constants';
 import type { DailyQuizCount, InfoMessage } from '../types/dashboard.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -63,3 +63,10 @@ export const isInfoMessageLive = (
   if (!publishedAt) return true;
   return now.getTime() - publishedAt.getTime() < INFO_MESSAGE_LIFETIME_DAYS * DAY_MS;
 };
+
+/**
+ * Whether a quiz session belongs to `env`. Sessions saved before the `env`
+ * field existed have none and count as prod.
+ */
+export const isSessionFromEnv = (sessionEnv: unknown, env: AppEnv): boolean =>
+  (sessionEnv === 'dev' ? 'dev' : 'prod') === env;

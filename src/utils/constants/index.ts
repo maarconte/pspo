@@ -44,6 +44,13 @@ export const SETTINGS_COLLECTION =
   import.meta.env.VITE_FIREBASE_SETTINGS_COLLECTION ||
   (import.meta.env.DEV ? "settings_dev" : "settings");
 
+/**
+ * Environment the app runs in, stamped on documents stored in collections
+ * shared by dev and prod (e.g. users/{uid}/quizSessions) so they can be told apart.
+ */
+export type AppEnv = "dev" | "prod";
+export const APP_ENV: AppEnv = import.meta.env.DEV ? "dev" : "prod";
+
 /** Document id, inside SETTINGS_COLLECTION, of the admin info message. */
 export const INFO_MESSAGE_DOC_ID = "infoMessage";
 
