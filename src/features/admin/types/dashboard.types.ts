@@ -17,8 +17,17 @@ export interface InfoMessage {
 /** Collections counted on the admin dashboard. */
 export type AdminCounter = 'questions' | 'users' | 'modules';
 
-/** Number of quizzes completed on one day (`date` is a local `YYYY-MM-DD` key). */
-export interface DailyQuizCount {
-  date: string;
+/** Granularity of the quiz activity chart. */
+export type ChartPeriod = 'month' | 'quarter' | 'year';
+
+/** One bar of the quiz activity chart. */
+export interface QuizActivityBucket {
+  /** Local `YYYY-MM-DD` of the bucket's first day. */
+  key: string;
+  start: Date;
+  /** Axis label ("12", "6 Oct", "Nov"). */
+  label: string;
+  /** Tooltip title ("12 Nov", "Week of 6 Oct – 12 Oct", "November 2026"). */
+  tooltip: string;
   count: number;
 }

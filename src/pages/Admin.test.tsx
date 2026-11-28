@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ vi.mock('../features/admin/api/dashboard.api', () => ({
     if (state.failing.has(counter)) throw new Error('permission-denied');
     return state.counts[counter];
   }),
-  getQuizTimestampsSince: vi.fn(async () => [Date.now(), Date.now()]),
+  getQuizTimestampsBetween: vi.fn(async () => [Date.now(), Date.now()]),
   subscribeToInfoMessage: vi.fn((onUpdate: (m: InfoMessage | null) => void) => {
     onUpdate(state.message);
     return () => {};
@@ -87,9 +87,22 @@ describe('Admin dashboard page', () => {
     expect(await within(counter('questions')).findByText('120')).toBeInTheDocument();
   });
 
-  it('shows the quiz total of the chart window', async () => {
+  it('shows the current month by default and switches period', async () => {
     renderPage();
-    expect(await screen.findByText('2 over the last 30 days')).toBeInTheDocument();
+    const now = new Date();
+    const monthTitle = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+
+    expect(screen.getByText(monthTitle)).toBeInTheDocument();
+    expect(await screen.findByText('2 quizzes, per day')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next period' })).toBeDisabled();
+
+    fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: 'year' } });
+    expect(screen.getByText(String(now.getFullYear()))).toBeInTheDocument();
+    expect(await screen.findByText('2 quizzes, per month')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous period' }));
+    expect(screen.getByText(String(now.getFullYear() - 1))).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Next period' })).toBeEnabled();
   });
 
   it('shows the info message read-only, with the 30-day notice', async () => {

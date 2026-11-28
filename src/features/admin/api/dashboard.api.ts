@@ -33,7 +33,7 @@ export const getCollectionCount = async (counter: AdminCounter): Promise<number>
 };
 
 /**
- * Completion timestamps (ms) of every user's quiz sessions since `since`.
+ * Completion timestamps (ms) of every user's quiz sessions in [start, end).
  * Reads the `quizSessions` collection group (users/{uid}/quizSessions), which
  * needs the admin collection-group rule and the collection-group index on
  * `timestamp` (see firestore.rules / firestore.indexes.json).
@@ -43,9 +43,13 @@ export const getCollectionCount = async (counter: AdminCounter): Promise<number>
  * environment are kept (see `isSessionFromEnv`). Firestore cannot query a
  * missing field, hence the client-side filter.
  */
-export const getQuizTimestampsSince = async (since: Date): Promise<number[]> => {
+export const getQuizTimestampsBetween = async (start: Date, end: Date): Promise<number[]> => {
   const snapshot = await getDocs(
-    query(collectionGroup(db, 'quizSessions'), where('timestamp', '>=', since.getTime())),
+    query(
+      collectionGroup(db, 'quizSessions'),
+      where('timestamp', '>=', start.getTime()),
+      where('timestamp', '<', end.getTime()),
+    ),
   );
   return snapshot.docs
     .filter((d) => isSessionFromEnv(d.get('env'), APP_ENV))

@@ -2,14 +2,11 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import {
   getCollectionCount,
-  getQuizTimestampsSince,
+  getQuizTimestampsBetween,
   subscribeToInfoMessage,
 } from '../api/dashboard.api';
-import type { AdminCounter, InfoMessage } from '../types/dashboard.types';
-import { buildDailyQuizSeries, getWindowStart } from '../utils/dashboard.utils';
-
-/** Number of days shown on the "quizzes per day" chart. */
-export const QUIZ_CHART_DAYS = 30;
+import type { AdminCounter, ChartPeriod, InfoMessage } from '../types/dashboard.types';
+import { buildQuizActivity, getPeriodRange, toDayKey } from '../utils/dashboard.utils';
 
 /** Count of one collection; each counter loads (and fails) independently. */
 export const useAdminCount = (counter: AdminCounter) =>
@@ -18,15 +15,17 @@ export const useAdminCount = (counter: AdminCounter) =>
     queryFn: () => getCollectionCount(counter),
   });
 
-/** Quizzes completed per day over the last QUIZ_CHART_DAYS days, zero-filled. */
-export const useDailyQuizCounts = () =>
-  useQuery({
-    queryKey: ['admin', 'dailyQuizzes', QUIZ_CHART_DAYS],
+/** Quizzes completed in the period containing `anchor`, bucketed for the chart. */
+export const useQuizActivity = (period: ChartPeriod, anchor: Date) => {
+  const { start, end } = getPeriodRange(period, anchor);
+  return useQuery({
+    queryKey: ['admin', 'quizActivity', period, toDayKey(start)],
     queryFn: async () => {
-      const timestamps = await getQuizTimestampsSince(getWindowStart(QUIZ_CHART_DAYS));
-      return buildDailyQuizSeries(timestamps, QUIZ_CHART_DAYS);
+      const timestamps = await getQuizTimestampsBetween(start, end);
+      return buildQuizActivity(timestamps, period, anchor);
     },
   });
+};
 
 /** Live info message (null when none exists yet). */
 export const useInfoMessage = () => {

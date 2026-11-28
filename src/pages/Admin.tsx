@@ -1,7 +1,7 @@
 import { FileText, Layers, LayoutDashboard, Users } from "lucide-react";
 import AdminCounterCard from "../features/admin/components/AdminDashboard/AdminCounterCard";
 import InfoMessageCard from "../features/admin/components/AdminDashboard/InfoMessageCard";
-import QuizzesPerDayChart from "../features/admin/components/AdminDashboard/QuizzesPerDayChart";
+import QuizActivityChart from "../features/admin/components/AdminDashboard/QuizActivityChart";
 import { useUserRole } from "../features/auth/hooks/useUserRole";
 import "./Admin.scss";
 
@@ -43,7 +43,7 @@ export default function Admin() {
           />
         </div>
 
-        <QuizzesPerDayChart />
+        <QuizActivityChart />
         <InfoMessageCard />
       </div>
     </div>

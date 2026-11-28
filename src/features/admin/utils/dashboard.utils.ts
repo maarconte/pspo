@@ -1,5 +1,5 @@
 import { INFO_MESSAGE_LIFETIME_DAYS, type AppEnv } from '../../../utils/constants';
-import type { DailyQuizCount, InfoMessage } from '../types/dashboard.types';
+import type { ChartPeriod, InfoMessage, QuizActivityBucket } from '../types/dashboard.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -11,42 +11,104 @@ export const toDayKey = (date: Date): string => {
   return `${y}-${m}-${d}`;
 };
 
-/** Midnight (local time) of the first day of a `days`-long window ending today. */
-export const getWindowStart = (days: number, now: Date = new Date()): Date => {
-  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  start.setDate(start.getDate() - (days - 1));
-  return start;
+/** Calendar period [start, end) containing `anchor`, in local time. */
+export const getPeriodRange = (period: ChartPeriod, anchor: Date): { start: Date; end: Date } => {
+  const y = anchor.getFullYear();
+  const m = anchor.getMonth();
+  if (period === 'month') return { start: new Date(y, m, 1), end: new Date(y, m + 1, 1) };
+  if (period === 'quarter') {
+    const q = Math.floor(m / 3) * 3;
+    return { start: new Date(y, q, 1), end: new Date(y, q + 3, 1) };
+  }
+  return { start: new Date(y, 0, 1), end: new Date(y + 1, 0, 1) };
+};
+
+/** Anchor moved by `delta` periods (always the 1st of a month, so month lengths never overflow). */
+export const shiftPeriod = (period: ChartPeriod, anchor: Date, delta: number): Date => {
+  const months = period === 'month' ? 1 : period === 'quarter' ? 3 : 12;
+  return new Date(anchor.getFullYear(), anchor.getMonth() + delta * months, 1);
+};
+
+/** "November 2026", "Q4 2026" or "2026". */
+export const formatPeriodTitle = (period: ChartPeriod, anchor: Date): string => {
+  if (period === 'month') {
+    return anchor.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  }
+  if (period === 'quarter') return `Q${Math.floor(anchor.getMonth() / 3) + 1} ${anchor.getFullYear()}`;
+  return String(anchor.getFullYear());
+};
+
+/** Monday 00:00 (local) of the week containing `date`. */
+const startOfWeek = (date: Date): Date => {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+};
+
+const shortDate = (date: Date): string =>
+  date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+
+/**
+ * Bucket boundaries of a period: one per day for a month, one per week
+ * (Monday-based, clipped to the quarter) for a quarter, one per month for a year.
+ */
+const getBuckets = (period: ChartPeriod, start: Date, end: Date): Omit<QuizActivityBucket, 'count'>[] => {
+  const buckets: Omit<QuizActivityBucket, 'count'>[] = [];
+
+  if (period === 'month') {
+    for (let d = new Date(start); d < end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+      buckets.push({ key: toDayKey(d), start: d, label: String(d.getDate()), tooltip: shortDate(d) });
+    }
+  } else if (period === 'quarter') {
+    for (let w = startOfWeek(start); w < end; w = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 7)) {
+      const from = w < start ? start : w;
+      const last = new Date(w.getFullYear(), w.getMonth(), w.getDate() + 6);
+      const to = last >= end ? new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1) : last;
+      buckets.push({
+        key: toDayKey(from),
+        start: from,
+        label: shortDate(from),
+        tooltip: `Week of ${shortDate(from)} – ${shortDate(to)}`,
+      });
+    }
+  } else {
+    for (let m = 0; m < 12; m++) {
+      const d = new Date(start.getFullYear(), m, 1);
+      buckets.push({
+        key: toDayKey(d),
+        start: d,
+        label: d.toLocaleDateString('en-GB', { month: 'short' }),
+        tooltip: d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }),
+      });
+    }
+  }
+  return buckets;
 };
 
 /**
- * Buckets quiz completion timestamps (ms) by day over the last `days` days,
- * oldest first. Days without quizzes are kept with a count of 0 so the chart
- * has no gaps; timestamps outside the window are ignored.
+ * Counts quiz completion timestamps (ms) per bucket of the period containing
+ * `anchor`. Empty buckets are kept with a count of 0 so the chart has no gaps;
+ * timestamps outside the period are ignored.
  */
-export const buildDailyQuizSeries = (
+export const buildQuizActivity = (
   timestamps: number[],
-  days: number,
-  now: Date = new Date(),
-): DailyQuizCount[] => {
-  const start = getWindowStart(days, now);
-  const counts = new Map<string, number>();
-  const series: DailyQuizCount[] = [];
-
-  for (let i = 0; i < days; i++) {
-    const day = new Date(start);
-    day.setDate(start.getDate() + i);
-    const key = toDayKey(day);
-    counts.set(key, 0);
-    series.push({ date: key, count: 0 });
-  }
+  period: ChartPeriod,
+  anchor: Date,
+): QuizActivityBucket[] => {
+  const { start, end } = getPeriodRange(period, anchor);
+  const buckets = getBuckets(period, start, end).map((b) => ({ ...b, count: 0 }));
 
   for (const ts of timestamps) {
-    const key = toDayKey(new Date(ts));
-    const current = counts.get(key);
-    if (current !== undefined) counts.set(key, current + 1);
+    if (ts < start.getTime() || ts >= end.getTime()) continue;
+    // Last bucket starting at or before the timestamp.
+    for (let i = buckets.length - 1; i >= 0; i--) {
+      if (buckets[i].start.getTime() <= ts) {
+        buckets[i].count += 1;
+        break;
+      }
+    }
   }
-
-  return series.map((entry) => ({ ...entry, count: counts.get(entry.date) ?? 0 }));
+  return buckets;
 };
 
 /**
