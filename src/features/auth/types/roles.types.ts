@@ -33,6 +33,6 @@ export const ROLE_PERMISSIONS: Record<UserRole, UserPermissions> = {
 
 export const ROLE_LABELS: Record<UserRole, string> = {
 	dev: 'Developer',
-	admin: 'Administrator',
-	client: 'Client',
+	admin: 'Teacher',
+	client: 'User',
 };
