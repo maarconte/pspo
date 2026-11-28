@@ -36,8 +36,9 @@ service cloud.firestore {
 
     // Collection users
     match /users/{userId} {
-      // Lecture : l'utilisateur peut lire son propre profil, les devs peuvent tout lire
-      allow read: if isOwner(userId) || isDev();
+      // Lecture : l'utilisateur peut lire son propre profil, les admins et devs peuvent tout lire
+      // (compteur d'utilisateurs du tableau de bord admin, suivi des participants)
+      allow read: if isOwner(userId) || isAdmin();
 
       // Création : automatique via Cloud Function
       allow create: if false;
@@ -53,8 +54,8 @@ service cloud.firestore {
         // L'utilisateur peut lire/écrire ses propres sessions
         allow read, write: if isOwner(userId);
 
-        // Les devs peuvent tout voir
-        allow read: if isDev();
+        // Les admins et devs peuvent tout voir
+        allow read: if isAdmin();
       }
 
       // Statistiques de l'utilisateur
@@ -65,6 +66,12 @@ service cloud.firestore {
         // Les devs peuvent tout voir
         allow read: if isDev();
       }
+    }
+
+    // Groupe de collections quizSessions (users/{uid}/quizSessions) : lecture
+    // admin pour le graphique "quiz réalisés par jour" du tableau de bord admin.
+    match /{path=**}/quizSessions/{sessionId} {
+      allow read: if isAdmin();
     }
 
     // Collection questions
@@ -141,6 +148,19 @@ service cloud.firestore {
 
       // Création, suppression : admin et dev uniquement
       allow create, delete: if isAdmin();
+    }
+
+    // Collections settings / settings_dev : réglages globaux de l'app
+    // (ex. document infoMessage). Lecture publique (affichage du message),
+    // écriture réservée aux admins.
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /settings_dev/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // Collections roti / roti_dev : notes ROTI (Return On Time Invested).

@@ -21,6 +21,8 @@ export interface StatCardProps {
   className?: string;
   /** Whether the card should be visually featured/prominent */
   isFeatured?: boolean;
+  /** Optional control (e.g. an icon button) shown on the right of the card */
+  action?: ReactNode;
 }
 
 const StatCard: React.FC<StatCardProps> = ({
@@ -30,6 +32,7 @@ const StatCard: React.FC<StatCardProps> = ({
   variant = "default",
   className = "",
   isFeatured = false,
+  action,
 }) => {
   return (
     <div
@@ -40,6 +43,7 @@ const StatCard: React.FC<StatCardProps> = ({
         <strong>{value}</strong>
         <span>{label}</span>
       </div>
+      {action && <div className="stat-card__action">{action}</div>}
     </div>
   );
 };

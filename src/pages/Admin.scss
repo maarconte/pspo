@@ -1,0 +1,218 @@
+@use '../assets/scss/variables' as *;
+
+.admin-dashboard {
+  min-height: 80vh;
+  padding-bottom: 4rem;
+
+  &__hero {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  &__hero-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, $primary-600 0%, $primary-400 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba($primary-600, 0.3);
+  }
+
+  &__title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin: 0;
+    letter-spacing: -0.03em;
+  }
+
+  &__counters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  &__counter {
+    display: flex;
+
+    > .stat-card {
+      flex: 1;
+    }
+  }
+
+  &__panel {
+    background: #fff;
+    border: 1px solid rgba($primary-500, 0.12);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  &__panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin: 0;
+      color: #1a1a2e;
+    }
+  }
+
+  &__panel-meta {
+    font-size: 0.875rem;
+    color: #777;
+  }
+
+  &__chart {
+    width: 100%;
+  }
+
+  &__message {
+    color: $primary-700;
+    margin: 0;
+  }
+
+  &__hint {
+    font-size: 0.8125rem;
+    color: #999;
+    margin: 0.75rem 0 0;
+  }
+}
+
+.quiz-activity {
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  &__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: $primary-800;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: $primary-50;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary-500;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+  }
+
+  &__title {
+    margin-left: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: $primary-800;
+    letter-spacing: -0.02em;
+  }
+
+  &__select {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    color: $primary-800;
+
+    select {
+      appearance: none;
+      min-width: 150px;
+      padding: 0.55rem 2.75rem 0.55rem 1.25rem;
+      border: 1.5px solid $primary-800;
+      border-radius: 999px;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+      font-size: 1rem;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid $primary-500;
+        outline-offset: 2px;
+      }
+    }
+
+    svg {
+      position: absolute;
+      right: 1rem;
+      pointer-events: none;
+    }
+  }
+}
+
+.info-message {
+  &__row,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__actions {
+    margin-top: 1.25rem;
+  }
+
+  &__field {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__label {
+    font-weight: 700;
+  }
+
+  &__notice {
+    font-style: italic;
+    font-size: 0.875rem;
+    color: #777;
+    margin: 0.5rem 0 1rem;
+  }
+
+  &__text {
+    margin: 0.25rem 0 0;
+    white-space: pre-wrap;
+  }
+
+  &__empty {
+    color: #aaa;
+    font-style: italic;
+  }
+}

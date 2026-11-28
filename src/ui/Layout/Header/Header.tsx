@@ -39,7 +39,7 @@ const Header: FC<HeaderProps> = () => {
             <nav className="header-nav">
               {isAdmin && (
                 <Link to="/admin" className="nav-link">
-                  Edit questions
+                  Admin
                 </Link>
               )}
               {isAdmin && (

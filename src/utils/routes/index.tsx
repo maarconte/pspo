@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { RoleChecker } from "../../features/auth/components/RoleChecker";
 
+const Admin = lazy(() => import("../../pages/Admin"));
 const AdminModules = lazy(() => import("../../pages/AdminModules"));
 const EditQuestions = lazy(() => import("../../pages/EditQuestions"));
 const Home = lazy(() => import("../../pages/Home"));
@@ -42,6 +43,16 @@ const routes: RouteType[] = [
   },
   {
     path: "/admin",
+    component: () => (
+      <RoleChecker allowedRoles={['admin', 'dev']}>
+        <Admin />
+      </RoleChecker>
+    ),
+    name: "Admin",
+    protected: true,
+  },
+  {
+    path: "/admin/questions",
     component: () => (
       <RoleChecker allowedRoles={['admin', 'dev']}>
         <EditQuestions />

@@ -1,3 +1,4 @@
+import type { AppEnv } from "../constants";
 export interface QuestionStat {
   questionId: string; // The Firestore document ID of the question
   timeSpentMs: number;
@@ -16,4 +17,6 @@ export interface QuizSessionStat {
   totalTimeMs: number;
   timestamp: number;
   details: QuestionStat[];
+  /** Where the session was played. Missing on sessions saved before this field existed (treated as prod). */
+  env?: AppEnv;
 }

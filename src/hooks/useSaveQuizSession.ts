@@ -7,7 +7,7 @@ export const useSaveQuizSession = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (session: Omit<QuizSessionStat, 'id'>) => saveQuizSession(session),
+    mutationFn: (session: Omit<QuizSessionStat, 'id' | 'env'>) => saveQuizSession(session),
     onSuccess: (_, variables) => {
       // Invalidate the query to fetch fresh history on next render
       queryClient.invalidateQueries({

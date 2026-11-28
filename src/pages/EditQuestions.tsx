@@ -1,4 +1,4 @@
-import { Layers } from "lucide-react";
+import { ArrowLeft, Layers } from "lucide-react";
 import Button from "../ui/Button/Button";
 import { Button_Style } from "../ui/Button/Button.types";
 import QuestionsStats from "../features/admin/components/QuestionsStats/QuestionsStats";
@@ -9,7 +9,15 @@ export default function EditQuestions() {
     <div className="EditQuestions">
       <div className="container">
         <div className="d-flex align-items-center justify-content-between mb-2">
-          <h1 className="text-center mb-0">Edit Questions</h1>
+          <div className="d-flex align-items-center gap-1">
+            <Button
+              label="Back"
+              icon={<ArrowLeft size={16} />}
+              style={Button_Style.OUTLINED}
+              url="/admin"
+            />
+            <h1 className="text-center mb-0">Edit Questions</h1>
+          </div>
           <Button
             label="Admin modules"
             icon={<Layers size={16} />}

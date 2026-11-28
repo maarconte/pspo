@@ -11,10 +11,11 @@ import {
 } from "firebase/firestore";
 import { db } from "./firestore";
 import { QuizSessionStat } from "../../utils/types";
+import { APP_ENV } from "../../utils/constants";
 
 // Collection structure: users/{userId}/quizSessions/{sessionId}
 
-export const saveQuizSession = async (sessionData: Omit<QuizSessionStat, 'id'>) => {
+export const saveQuizSession = async (sessionData: Omit<QuizSessionStat, 'id' | 'env'>) => {
   const { userId } = sessionData;
   if (!userId) throw new Error("User ID is required to save quiz session");
 
@@ -24,6 +25,7 @@ export const saveQuizSession = async (sessionData: Omit<QuizSessionStat, 'id'>) 
   const dataToSave = {
     ...sessionData,
     id: newSessionRef.id,
+    env: APP_ENV,
   };
 
   await setDoc(newSessionRef, dataToSave);
