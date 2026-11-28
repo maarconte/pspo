@@ -19,6 +19,7 @@ import {
 } from '../../../utils/constants';
 import type { AdminCounter, InfoMessage } from '../types/dashboard.types';
 import { isSessionFromEnv } from '../utils/dashboard.utils';
+import type { UserRole } from '../../auth/types/roles.types';
 
 const COUNTER_COLLECTIONS: Record<AdminCounter, string> = {
   questions: QUESTIONS_COLLECTION,
@@ -26,9 +27,22 @@ const COUNTER_COLLECTIONS: Record<AdminCounter, string> = {
   modules: MODULES_COLLECTION,
 };
 
-/** Server-side document count (one read per 1000 docs, no payload). Admin only for `users`. */
+/**
+ * Only accounts with this role are counted in the admin stats: teacher (admin)
+ * and dev accounts are used for testing and would skew them.
+ */
+const STATS_ROLE: UserRole = 'client';
+
+const statsUsersQuery = () => query(collection(db, 'users'), where('role', '==', STATS_ROLE));
+
+/**
+ * Server-side document count (one read per 1000 docs, no payload). Users are
+ * limited to STATS_ROLE accounts. Admin only for `users`.
+ */
 export const getCollectionCount = async (counter: AdminCounter): Promise<number> => {
-  const snapshot = await getCountFromServer(collection(db, COUNTER_COLLECTIONS[counter]));
+  const target =
+    counter === 'users' ? statsUsersQuery() : collection(db, COUNTER_COLLECTIONS[counter]);
+  const snapshot = await getCountFromServer(target);
   return snapshot.data().count;
 };
 
@@ -37,21 +51,30 @@ export const getCollectionCount = async (counter: AdminCounter): Promise<number>
  * Reads the `quizSessions` collection group (users/{uid}/quizSessions), which
  * needs the admin collection-group rule and the collection-group index on
  * `timestamp` (see firestore.rules / firestore.indexes.json).
- * Visitors' quizzes are not stored, so they are not counted.
+ * Visitors' quizzes are not stored, so they are not counted, and only
+ * sessions of STATS_ROLE accounts are kept (teacher and dev accounts are test
+ * accounts; accounts without a users document are excluded too).
  *
  * Dev and prod share this collection, so only sessions of the current
  * environment are kept (see `isSessionFromEnv`). Firestore cannot query a
  * missing field, hence the client-side filter.
  */
 export const getQuizTimestampsBetween = async (start: Date, end: Date): Promise<number[]> => {
-  const snapshot = await getDocs(
-    query(
-      collectionGroup(db, 'quizSessions'),
-      where('timestamp', '>=', start.getTime()),
-      where('timestamp', '<', end.getTime()),
+  const [sessions, statsUsers] = await Promise.all([
+    getDocs(
+      query(
+        collectionGroup(db, 'quizSessions'),
+        where('timestamp', '>=', start.getTime()),
+        where('timestamp', '<', end.getTime()),
+      ),
     ),
-  );
-  return snapshot.docs
+    getDocs(statsUsersQuery()),
+  ]);
+  const statsUserIds = new Set(statsUsers.docs.map((d) => d.id));
+
+  return sessions.docs
+    // users/{uid}/quizSessions/{id}: the grandparent is the user document.
+    .filter((d) => statsUserIds.has(d.ref.parent.parent?.id ?? ''))
     .filter((d) => isSessionFromEnv(d.get('env'), APP_ENV))
     .map((d) => d.get('timestamp'))
     .filter((ts): ts is number => typeof ts === 'number');
