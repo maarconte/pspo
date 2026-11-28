@@ -31,7 +31,7 @@ export default function Admin() {
             label="Users"
             icon={<Users size={24} />}
             variant="success"
-            editUrl={isDev ? "/dev/users" : undefined}
+            editUrl={isDev ? "/admin/users" : undefined}
             disabledReason="User management is reserved to developers for now"
           />
           <AdminCounterCard

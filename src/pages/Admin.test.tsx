@@ -76,7 +76,7 @@ describe('Admin dashboard page', () => {
 
     state.isDev = true;
     renderPage();
-    expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/dev/users');
+    expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/admin/users');
   });
 
   it('keeps the other counters when one count fails', async () => {

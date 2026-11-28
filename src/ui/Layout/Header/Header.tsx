@@ -48,7 +48,7 @@ const Header: FC<HeaderProps> = () => {
                 </Link>
               )}
               {isDev && (
-                <Link to="/dev/users" className="nav-link">
+                <Link to="/admin/users" className="nav-link">
                   Manage users
                 </Link>
               )}

@@ -82,7 +82,7 @@ const routes: RouteType[] = [
     protected: true,
   },
   {
-    path: "/dev/users",
+    path: "/admin/users",
     component: () => (
       <RoleChecker allowedRoles={['dev']}>
         <UserManagement />
