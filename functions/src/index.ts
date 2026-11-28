@@ -264,4 +264,50 @@ export const deleteUser = functions.https.onCall(async (data, context) => {
 	}
 });
 
+/**
+ * Dernière activité de chaque utilisateur, lue dans Firebase Auth
+ * (inaccessible depuis le SDK client pour les autres comptes) : date du
+ * dernier renouvellement de session (lastRefreshTime), à défaut date de
+ * dernière connexion (lastSignInTime).
+ * Réservée aux utilisateurs avec le rôle "dev" (page Manage users).
+ * Retourne { [uid]: date ISO | null }.
+ */
+export const getUsersLastActivity = functions.https.onCall(async (_data, context) => {
+	if (!context.auth) {
+		throw new functions.https.HttpsError(
+			'unauthenticated',
+			'Vous devez être connecté'
+		);
+	}
+
+	if (context.auth.token.role !== 'dev') {
+		throw new functions.https.HttpsError(
+			'permission-denied',
+			'Seuls les développeurs peuvent consulter la dernière activité des utilisateurs'
+		);
+	}
+
+	try {
+		const lastActivity: Record<string, string | null> = {};
+		let pageToken: string | undefined;
+
+		do {
+			const page = await admin.auth().listUsers(1000, pageToken);
+			for (const user of page.users) {
+				const time = user.metadata.lastRefreshTime || user.metadata.lastSignInTime;
+				lastActivity[user.uid] = time ? new Date(time).toISOString() : null;
+			}
+			pageToken = page.pageToken;
+		} while (pageToken);
+
+		return lastActivity;
+	} catch (error: any) {
+		functions.logger.error('Erreur lors de la lecture de la dernière activité:', error);
+		throw new functions.https.HttpsError(
+			'internal',
+			'Erreur lors de la lecture de la dernière activité'
+		);
+	}
+});
+
 export * from './ticketNotifications';

@@ -69,6 +69,21 @@ export const useUserColumns = ({
         });
       },
     }),
+    columnHelper.accessor("lastActiveAt", {
+      header: "Last Active",
+      cell: (info) => {
+        const date = info.getValue();
+        if (date === null) return "Never";
+        if (!date) return "-";
+        return date.toLocaleDateString("en-US", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+        });
+      },
+      sortingFn: (a, b) =>
+        (a.original.lastActiveAt?.getTime() ?? 0) - (b.original.lastActiveAt?.getTime() ?? 0),
+    }),
     columnHelper.display({
       id: "actions",
       header: "Actions",
