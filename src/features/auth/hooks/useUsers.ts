@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../../lib/firebase';
 import { UserRole } from '../types/roles.types';
+import { roleService } from '../api/roleService';
 
 export interface UserData {
 	uid: string;
@@ -9,7 +10,19 @@ export interface UserData {
 	role: UserRole;
 	createdAt?: Date;
 	updatedAt?: Date;
+	/** Last sign-in from Firebase Auth: null = never signed in, undefined = unavailable. */
+	lastSignInAt?: Date | null;
 }
+
+/** Last sign-in dates; an empty map if the Cloud Function fails, so the list still loads. */
+const fetchLastSignIn = async (): Promise<Record<string, string | null>> => {
+	try {
+		return await roleService.getUsersLastSignIn();
+	} catch (err) {
+		console.warn('Unable to load last sign-in dates:', err);
+		return {};
+	}
+};
 
 /**
  * Hook to retrieve the list of all users
@@ -26,7 +39,10 @@ export const useUsers = () => {
 
 		try {
 			const usersCollection = collection(db, 'users');
-			const usersSnapshot = await getDocs(usersCollection);
+			const [usersSnapshot, lastSignIn] = await Promise.all([
+				getDocs(usersCollection),
+				fetchLastSignIn(),
+			]);
 
 			const usersData: UserData[] = usersSnapshot.docs.map(doc => {
 				const data = doc.data();
@@ -36,6 +52,10 @@ export const useUsers = () => {
 					role: data.role || 'client',
 					createdAt: data.createdAt?.toDate(),
 					updatedAt: data.updatedAt?.toDate(),
+					lastSignInAt:
+						doc.id in lastSignIn
+							? lastSignIn[doc.id] ? new Date(lastSignIn[doc.id] as string) : null
+							: undefined,
 				};
 			});
 

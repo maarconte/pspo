@@ -264,4 +264,48 @@ export const deleteUser = functions.https.onCall(async (data, context) => {
 	}
 });
 
+/**
+ * Dernière connexion de chaque utilisateur, lue dans Firebase Auth
+ * (inaccessible depuis le SDK client pour les autres comptes).
+ * Réservée aux utilisateurs avec le rôle "dev" (page Manage users).
+ * Retourne { [uid]: date ISO | null }.
+ */
+export const getUsersLastSignIn = functions.https.onCall(async (_data, context) => {
+	if (!context.auth) {
+		throw new functions.https.HttpsError(
+			'unauthenticated',
+			'Vous devez être connecté'
+		);
+	}
+
+	if (context.auth.token.role !== 'dev') {
+		throw new functions.https.HttpsError(
+			'permission-denied',
+			'Seuls les développeurs peuvent consulter les dernières connexions'
+		);
+	}
+
+	try {
+		const lastSignIn: Record<string, string | null> = {};
+		let pageToken: string | undefined;
+
+		do {
+			const page = await admin.auth().listUsers(1000, pageToken);
+			for (const user of page.users) {
+				const time = user.metadata.lastSignInTime;
+				lastSignIn[user.uid] = time ? new Date(time).toISOString() : null;
+			}
+			pageToken = page.pageToken;
+		} while (pageToken);
+
+		return lastSignIn;
+	} catch (error: any) {
+		functions.logger.error('Erreur lors de la lecture des dernières connexions:', error);
+		throw new functions.https.HttpsError(
+			'internal',
+			'Erreur lors de la lecture des dernières connexions'
+		);
+	}
+});
+
 export * from './ticketNotifications';

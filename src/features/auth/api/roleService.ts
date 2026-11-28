@@ -54,4 +54,17 @@ export const roleService = {
 			throw new Error(error.message || 'Failed to delete user');
 		}
 	},
+
+	/**
+	 * Last sign-in date of every user, from Firebase Auth (ISO string, null if never)
+	 * Requires "dev" role
+	 */
+	getUsersLastSignIn: async (): Promise<Record<string, string | null>> => {
+		const getLastSignIn = httpsCallable<void, Record<string, string | null>>(
+			functions,
+			'getUsersLastSignIn'
+		);
+		const result = await getLastSignIn();
+		return result.data;
+	},
 };
