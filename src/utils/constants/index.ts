@@ -34,3 +34,18 @@ export const MODULES_COLLECTION =
 export const ROTI_COLLECTION =
   import.meta.env.VITE_FIREBASE_ROTI_COLLECTION ||
   (import.meta.env.DEV ? "roti_dev" : "roti");
+
+/**
+ * Firestore collection holding app-wide settings documents (e.g. the info
+ * message shown to users). Defaults to "settings_dev" in `npm run dev` and
+ * "settings" in production builds. Override with VITE_FIREBASE_SETTINGS_COLLECTION.
+ */
+export const SETTINGS_COLLECTION =
+  import.meta.env.VITE_FIREBASE_SETTINGS_COLLECTION ||
+  (import.meta.env.DEV ? "settings_dev" : "settings");
+
+/** Document id, inside SETTINGS_COLLECTION, of the admin info message. */
+export const INFO_MESSAGE_DOC_ID = "infoMessage";
+
+/** A published info message is automatically unpublished after this many days. */
+export const INFO_MESSAGE_LIFETIME_DAYS = 30;

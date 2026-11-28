@@ -1,0 +1,141 @@
+@use '../assets/scss/variables' as *;
+
+.admin-dashboard {
+  min-height: 80vh;
+  padding-bottom: 4rem;
+
+  &__hero {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  &__hero-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, $primary-600 0%, $primary-400 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 6px 20px rgba($primary-600, 0.3);
+  }
+
+  &__title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #1a1a2e;
+    margin: 0;
+    letter-spacing: -0.03em;
+  }
+
+  &__counters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  &__counter {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    > .stat-card {
+      flex: 1;
+    }
+
+    > .btn {
+      align-self: flex-start;
+    }
+  }
+
+  &__panel {
+    background: #fff;
+    border: 1px solid rgba($primary-500, 0.12);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  &__panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+
+    h2 {
+      font-size: 1.125rem;
+      font-weight: 700;
+      margin: 0;
+      color: #1a1a2e;
+    }
+  }
+
+  &__panel-meta {
+    font-size: 0.875rem;
+    color: #777;
+  }
+
+  &__chart {
+    width: 100%;
+  }
+
+  &__message {
+    color: $primary-700;
+    margin: 0;
+  }
+
+  &__hint {
+    font-size: 0.8125rem;
+    color: #999;
+    margin: 0.75rem 0 0;
+  }
+}
+
+.info-message {
+  &__row,
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__actions {
+    margin-top: 1.25rem;
+  }
+
+  &__field {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &__label {
+    font-weight: 700;
+  }
+
+  &__notice {
+    font-style: italic;
+    font-size: 0.875rem;
+    color: #777;
+    margin: 0.5rem 0 1rem;
+  }
+
+  &__text {
+    margin: 0.25rem 0 0;
+    white-space: pre-wrap;
+  }
+
+  &__empty {
+    color: #aaa;
+    font-style: italic;
+  }
+}
