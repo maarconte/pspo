@@ -31,15 +31,22 @@ export default function AdminCounterCard({
 
   return (
     <div className="admin-dashboard__counter" data-counter={counter}>
-      <StatCard icon={icon} value={value} label={label} variant={variant} />
-      <Button
-        label="Edit"
-        icon={<Pencil size={14} />}
-        style={Button_Style.OUTLINED}
-        url={editUrl}
-        disabled={!editUrl}
-        title={!editUrl ? disabledReason : undefined}
-        aria-label={`Edit ${label.toLowerCase()}`}
+      <StatCard
+        icon={icon}
+        value={value}
+        label={label}
+        variant={variant}
+        action={
+          <Button
+            icon={<Pencil size={16} />}
+            style={Button_Style.TONAL}
+            isIconButton
+            url={editUrl}
+            disabled={!editUrl}
+            title={editUrl ? `Edit ${label.toLowerCase()}` : disabledReason}
+            aria-label={`Edit ${label.toLowerCase()}`}
+          />
+        }
       />
     </div>
   );

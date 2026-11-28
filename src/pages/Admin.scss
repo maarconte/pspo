@@ -41,15 +41,9 @@
 
   &__counter {
     display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
 
     > .stat-card {
       flex: 1;
-    }
-
-    > .btn {
-      align-self: flex-start;
     }
   }
 
