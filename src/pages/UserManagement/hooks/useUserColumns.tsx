@@ -69,8 +69,8 @@ export const useUserColumns = ({
         });
       },
     }),
-    columnHelper.accessor("lastSignInAt", {
-      header: "Last Sign-in",
+    columnHelper.accessor("lastActiveAt", {
+      header: "Last Active",
       cell: (info) => {
         const date = info.getValue();
         if (date === null) return "Never";
@@ -82,7 +82,7 @@ export const useUserColumns = ({
         });
       },
       sortingFn: (a, b) =>
-        (a.original.lastSignInAt?.getTime() ?? 0) - (b.original.lastSignInAt?.getTime() ?? 0),
+        (a.original.lastActiveAt?.getTime() ?? 0) - (b.original.lastActiveAt?.getTime() ?? 0),
     }),
     columnHelper.display({
       id: "actions",

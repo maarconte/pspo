@@ -56,15 +56,16 @@ export const roleService = {
 	},
 
 	/**
-	 * Last sign-in date of every user, from Firebase Auth (ISO string, null if never)
+	 * Last activity of every user, from Firebase Auth: last session refresh,
+	 * or last sign-in if none (ISO string, null if never signed in)
 	 * Requires "dev" role
 	 */
-	getUsersLastSignIn: async (): Promise<Record<string, string | null>> => {
-		const getLastSignIn = httpsCallable<void, Record<string, string | null>>(
+	getUsersLastActivity: async (): Promise<Record<string, string | null>> => {
+		const getLastActivity = httpsCallable<void, Record<string, string | null>>(
 			functions,
-			'getUsersLastSignIn'
+			'getUsersLastActivity'
 		);
-		const result = await getLastSignIn();
+		const result = await getLastActivity();
 		return result.data;
 	},
 };

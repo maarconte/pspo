@@ -10,16 +10,16 @@ export interface UserData {
 	role: UserRole;
 	createdAt?: Date;
 	updatedAt?: Date;
-	/** Last sign-in from Firebase Auth: null = never signed in, undefined = unavailable. */
-	lastSignInAt?: Date | null;
+	/** Last session refresh (or sign-in) from Firebase Auth: null = never signed in, undefined = unavailable. */
+	lastActiveAt?: Date | null;
 }
 
-/** Last sign-in dates; an empty map if the Cloud Function fails, so the list still loads. */
-const fetchLastSignIn = async (): Promise<Record<string, string | null>> => {
+/** Last activity dates; an empty map if the Cloud Function fails, so the list still loads. */
+const fetchLastActivity = async (): Promise<Record<string, string | null>> => {
 	try {
-		return await roleService.getUsersLastSignIn();
+		return await roleService.getUsersLastActivity();
 	} catch (err) {
-		console.warn('Unable to load last sign-in dates:', err);
+		console.warn('Unable to load last activity dates:', err);
 		return {};
 	}
 };
@@ -39,9 +39,9 @@ export const useUsers = () => {
 
 		try {
 			const usersCollection = collection(db, 'users');
-			const [usersSnapshot, lastSignIn] = await Promise.all([
+			const [usersSnapshot, lastActivity] = await Promise.all([
 				getDocs(usersCollection),
-				fetchLastSignIn(),
+				fetchLastActivity(),
 			]);
 
 			const usersData: UserData[] = usersSnapshot.docs.map(doc => {
@@ -52,9 +52,9 @@ export const useUsers = () => {
 					role: data.role || 'client',
 					createdAt: data.createdAt?.toDate(),
 					updatedAt: data.updatedAt?.toDate(),
-					lastSignInAt:
-						doc.id in lastSignIn
-							? lastSignIn[doc.id] ? new Date(lastSignIn[doc.id] as string) : null
+					lastActiveAt:
+						doc.id in lastActivity
+							? lastActivity[doc.id] ? new Date(lastActivity[doc.id] as string) : null
 							: undefined,
 				};
 			});
