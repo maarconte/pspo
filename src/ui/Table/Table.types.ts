@@ -11,4 +11,6 @@ export interface TableProps<T> {
   setIsSelectAll?: React.Dispatch<React.SetStateAction<boolean>>;
   setIsSelectNone?: React.Dispatch<React.SetStateAction<boolean>>;
   renderHeaderAddon?: (table: TanStackTable<T>) => React.ReactNode;
+  /** Makes rows clickable (pointer cursor + click handler). */
+  onRowClick?: (row: T) => void;
 }

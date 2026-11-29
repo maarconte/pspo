@@ -70,13 +70,9 @@ describe('Admin dashboard page', () => {
     expect(screen.getByRole('link', { name: 'Edit modules' })).toHaveAttribute('href', '/admin/modules');
   });
 
-  it('links Users to user management for devs only', async () => {
+  it('links Users to user management for teachers too', async () => {
     renderPage();
-    expect(screen.getByRole('button', { name: 'Edit users' })).toBeDisabled();
-
-    state.isDev = true;
-    renderPage();
-    expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/dev/users');
+    expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/admin/users');
   });
 
   it('keeps the other counters when one count fails', async () => {

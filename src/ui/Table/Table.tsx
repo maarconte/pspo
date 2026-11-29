@@ -9,6 +9,7 @@ import { TableProps } from "./Table.types";
 const Table = <T,>({
   data,
   renderHeaderAddon,
+  onRowClick,
 }: TableProps<T>) => {
   return (
     <>
@@ -49,7 +50,11 @@ const Table = <T,>({
         </thead>
         <tbody>
           {data.getRowModel().rows.map((row: any) => (
-            <tr key={row.id}>
+            <tr
+              key={row.id}
+              className={onRowClick ? "Table__row--clickable" : undefined}
+              onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+            >
               {row.getVisibleCells().map((cell: any) => (
                 <td key={cell.id}>
                   {flexRender(cell.column.columnDef.cell, cell.getContext())}

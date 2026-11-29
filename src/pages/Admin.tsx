@@ -2,13 +2,10 @@ import { FileText, Layers, LayoutDashboard, Users } from "lucide-react";
 import AdminCounterCard from "../features/admin/components/AdminDashboard/AdminCounterCard";
 import InfoMessageCard from "../features/admin/components/AdminDashboard/InfoMessageCard";
 import QuizActivityChart from "../features/admin/components/AdminDashboard/QuizActivityChart";
-import { useUserRole } from "../features/auth/hooks/useUserRole";
 import "./Admin.scss";
 
 /** Admin home (route guarded by RoleChecker): key counts, quiz activity and the info message. */
 export default function Admin() {
-  const { isDev } = useUserRole();
-
   return (
     <div className="Admin admin-dashboard">
       <div className="container mt-5">
@@ -31,8 +28,7 @@ export default function Admin() {
             label="Users"
             icon={<Users size={24} />}
             variant="success"
-            editUrl={isDev ? "/dev/users" : undefined}
-            disabledReason="User management is reserved to developers for now"
+            editUrl="/admin/users"
           />
           <AdminCounterCard
             counter="modules"

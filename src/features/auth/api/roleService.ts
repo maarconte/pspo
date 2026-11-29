@@ -8,6 +8,13 @@ interface SetUserRoleParams {
 	role: UserRole;
 }
 
+export interface UserAuthProfile {
+	displayName: string | null;
+	photoURL: string | null;
+	/** Last session refresh (or sign-in), ISO string; null if never signed in. Missing before the function update is deployed. */
+	lastActiveAt?: string | null;
+}
+
 interface SetUserRoleResponse {
 	success: boolean;
 	message: string;
@@ -38,7 +45,7 @@ export const roleService = {
 
 	/**
 	 * Deletes a user and all their data
-	 * Requires "dev" role
+	 * Requires "dev" role, or "admin" role for "client" accounts
 	 */
 	deleteUser: async (userId: string): Promise<SetUserRoleResponse> => {
 		const deleteUserFunc = httpsCallable<{ userId: string }, SetUserRoleResponse>(
@@ -66,6 +73,19 @@ export const roleService = {
 			'getUsersLastActivity'
 		);
 		const result = await getLastActivity();
+		return result.data;
+	},
+
+	/**
+	 * Display name and photo of every user, from Firebase Auth
+	 * Requires "admin" or "dev" role
+	 */
+	getUsersProfiles: async (): Promise<Record<string, UserAuthProfile>> => {
+		const getProfiles = httpsCallable<void, Record<string, UserAuthProfile>>(
+			functions,
+			'getUsersProfiles'
+		);
+		const result = await getProfiles();
 		return result.data;
 	},
 };

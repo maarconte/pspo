@@ -212,7 +212,8 @@ export const onUserCreated = functions.auth.user().onCreate(async (user) => {
 
 /**
  * Cloud Function pour supprimer un utilisateur et toutes ses données
- * Réservée aux utilisateurs avec le rôle "dev"
+ * Les devs peuvent supprimer n'importe quel compte ; les admins (Teacher)
+ * uniquement les comptes "client" (onglet Users de la page Manage users).
  */
 export const deleteUser = functions.https.onCall(async (data, context) => {
 	// Vérifier que l'utilisateur est authentifié
@@ -223,11 +224,11 @@ export const deleteUser = functions.https.onCall(async (data, context) => {
 		);
 	}
 
-	// Vérifier que l'appelant est un dev
-	if (context.auth.token.role !== 'dev') {
+	const callerRole = context.auth.token.role;
+	if (callerRole !== 'dev' && callerRole !== 'admin') {
 		throw new functions.https.HttpsError(
 			'permission-denied',
-			'Seuls les développeurs peuvent supprimer des utilisateurs'
+			'Seuls les développeurs et les teachers peuvent supprimer des utilisateurs'
 		);
 	}
 
@@ -238,6 +239,18 @@ export const deleteUser = functions.https.onCall(async (data, context) => {
 			'invalid-argument',
 			'userId est requis'
 		);
+	}
+
+	// Un admin ne peut supprimer que des comptes "client" (rôle lu dans Auth, source de vérité)
+	if (callerRole === 'admin') {
+		const target = await admin.auth().getUser(userId).catch(() => null);
+		const targetRole = target?.customClaims?.role ?? 'client';
+		if (targetRole !== 'client') {
+			throw new functions.https.HttpsError(
+				'permission-denied',
+				'Les teachers ne peuvent supprimer que des comptes utilisateur'
+			);
+		}
 	}
 
 	try {
@@ -306,6 +319,60 @@ export const getUsersLastActivity = functions.https.onCall(async (_data, context
 		throw new functions.https.HttpsError(
 			'internal',
 			'Erreur lors de la lecture de la dernière activité'
+		);
+	}
+});
+
+/**
+ * Nom affiché, photo et dernière activité de chaque utilisateur, lus dans Firebase Auth
+ * (absents de Firestore et inaccessibles depuis le SDK client pour les autres comptes).
+ * Dernière activité : dernier renouvellement de session, à défaut dernière connexion
+ * (date ISO, null si jamais connecté).
+ * Réservée aux rôles "admin" et "dev" (onglet Users de la page Manage users, profils).
+ * Retourne { [uid]: { displayName, photoURL, lastActiveAt } }.
+ */
+export const getUsersProfiles = functions.https.onCall(async (_data, context) => {
+	if (!context.auth) {
+		throw new functions.https.HttpsError(
+			'unauthenticated',
+			'Vous devez être connecté'
+		);
+	}
+
+	const callerRole = context.auth.token.role;
+	if (callerRole !== 'dev' && callerRole !== 'admin') {
+		throw new functions.https.HttpsError(
+			'permission-denied',
+			'Seuls les développeurs et les teachers peuvent consulter les profils'
+		);
+	}
+
+	try {
+		const profiles: Record<
+			string,
+			{ displayName: string | null; photoURL: string | null; lastActiveAt: string | null }
+		> = {};
+		let pageToken: string | undefined;
+
+		do {
+			const page = await admin.auth().listUsers(1000, pageToken);
+			for (const user of page.users) {
+				const time = user.metadata.lastRefreshTime || user.metadata.lastSignInTime;
+				profiles[user.uid] = {
+					displayName: user.displayName ?? null,
+					photoURL: user.photoURL ?? null,
+					lastActiveAt: time ? new Date(time).toISOString() : null,
+				};
+			}
+			pageToken = page.pageToken;
+		} while (pageToken);
+
+		return profiles;
+	} catch (error: any) {
+		functions.logger.error('Erreur lors de la lecture des profils:', error);
+		throw new functions.https.HttpsError(
+			'internal',
+			'Erreur lors de la lecture des profils'
 		);
 	}
 });

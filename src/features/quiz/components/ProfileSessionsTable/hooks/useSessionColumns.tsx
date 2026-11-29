@@ -12,13 +12,15 @@ interface ExtendedSessionStat extends QuizSessionStat {
 interface UseSessionColumnsProps {
   onDeleteRequest: (sessionId: string) => void;
   totalCount: number;
+  readOnly?: boolean;
 }
 
 export const useSessionColumns = ({
   onDeleteRequest,
   totalCount,
+  readOnly = false,
 }: UseSessionColumnsProps): ColumnDef<ExtendedSessionStat>[] => {
-  return [
+  const columns: ColumnDef<ExtendedSessionStat>[] = [
     {
       id: "sessionNumber",
       header: "Session",
@@ -97,6 +99,12 @@ export const useSessionColumns = ({
         return <span className="text-muted">{avgMin}min</span>;
       },
     },
+  ];
+
+  if (readOnly) return columns;
+
+  return [
+    ...columns,
     {
       id: "actions",
       header: "",
