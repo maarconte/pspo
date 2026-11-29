@@ -37,11 +37,14 @@ export const useAdminUsers = () =>
 
       return users.map((user) => {
         const userSessions = byUser.get(user.uid) ?? [];
+        const lastActive = profiles[user.uid]?.lastActiveAt;
         return {
           uid: user.uid,
           name: getUserDisplayName(profiles[user.uid]?.displayName, user.email),
           email: user.email,
           createdAt: user.createdAt,
+          lastActiveAt:
+            lastActive === undefined ? undefined : lastActive ? new Date(lastActive) : null,
           totalQuizzes: userSessions.length,
           quizzesByModule: countSessionsByModule(userSessions),
           weeklyQuizzes: countWeeklySessions(userSessions, now),

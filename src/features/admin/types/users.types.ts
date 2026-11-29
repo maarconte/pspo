@@ -3,6 +3,8 @@ export interface AdminUserRow {
   name: string;
   email: string;
   createdAt?: Date;
+  /** Last session refresh (or sign-in): null = never signed in, undefined = unavailable. */
+  lastActiveAt?: Date | null;
   /** Quizzes completed (one saved session = one completed quiz). */
   totalQuizzes: number;
   /** Completed quizzes per module (formation), most played first. */

@@ -11,6 +11,8 @@ interface SetUserRoleParams {
 export interface UserAuthProfile {
 	displayName: string | null;
 	photoURL: string | null;
+	/** Last session refresh (or sign-in), ISO string; null if never signed in. Missing before the function update is deployed. */
+	lastActiveAt?: string | null;
 }
 
 interface SetUserRoleResponse {

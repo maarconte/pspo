@@ -324,10 +324,12 @@ export const getUsersLastActivity = functions.https.onCall(async (_data, context
 });
 
 /**
- * Nom affiché et photo de chaque utilisateur, lus dans Firebase Auth
+ * Nom affiché, photo et dernière activité de chaque utilisateur, lus dans Firebase Auth
  * (absents de Firestore et inaccessibles depuis le SDK client pour les autres comptes).
+ * Dernière activité : dernier renouvellement de session, à défaut dernière connexion
+ * (date ISO, null si jamais connecté).
  * Réservée aux rôles "admin" et "dev" (onglet Users de la page Manage users, profils).
- * Retourne { [uid]: { displayName, photoURL } }.
+ * Retourne { [uid]: { displayName, photoURL, lastActiveAt } }.
  */
 export const getUsersProfiles = functions.https.onCall(async (_data, context) => {
 	if (!context.auth) {
@@ -346,15 +348,20 @@ export const getUsersProfiles = functions.https.onCall(async (_data, context) =>
 	}
 
 	try {
-		const profiles: Record<string, { displayName: string | null; photoURL: string | null }> = {};
+		const profiles: Record<
+			string,
+			{ displayName: string | null; photoURL: string | null; lastActiveAt: string | null }
+		> = {};
 		let pageToken: string | undefined;
 
 		do {
 			const page = await admin.auth().listUsers(1000, pageToken);
 			for (const user of page.users) {
+				const time = user.metadata.lastRefreshTime || user.metadata.lastSignInTime;
 				profiles[user.uid] = {
 					displayName: user.displayName ?? null,
 					photoURL: user.photoURL ?? null,
+					lastActiveAt: time ? new Date(time).toISOString() : null,
 				};
 			}
 			pageToken = page.pageToken;

@@ -33,6 +33,7 @@ const jane: AdminUserRow = {
   name: 'Jane Doe',
   email: 'jane@example.com',
   createdAt: new Date(2026, 9, 1),
+  lastActiveAt: new Date(2026, 10, 20),
   totalQuizzes: 3,
   quizzesByModule: [
     { module: 'PSM', count: 2 },
@@ -82,6 +83,22 @@ describe('UserManagement page', () => {
     expect(screen.getByRole('link', { name: 'Jane Doe' })).toHaveAttribute('href', '/admin/users/u1');
     expect(screen.getByRole('link', { name: 'jane@example.com' })).toHaveAttribute('href', '/admin/users/u1');
     expect(screen.getByText('3')).toBeInTheDocument();
+  });
+
+  it('shows the last activity and lists the most recently active users first', () => {
+    state.users = [
+      { ...jane, uid: 'old', name: 'Old Timer', email: 'old@example.com', lastActiveAt: new Date(2026, 5, 1) },
+      { ...jane, uid: 'never', name: 'Never Seen', email: 'never@example.com', lastActiveAt: null },
+      jane,
+    ];
+    renderPage();
+    const names = screen
+      .getAllByRole('link')
+      .map((link) => link.textContent)
+      .filter((text) => !text?.includes('@'));
+    expect(names).toEqual(['Jane Doe', 'Old Timer', 'Never Seen']);
+    expect(screen.getByText('Nov 20, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Never')).toBeInTheDocument();
   });
 
   it('opens the profile when the row is clicked', () => {

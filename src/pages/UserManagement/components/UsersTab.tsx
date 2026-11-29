@@ -39,7 +39,7 @@ export default function UsersTab() {
   const queryClient = useQueryClient();
   const { data: users = [], isLoading, isError, refetch } = useAdminUsers();
 
-  const [sorting, setSorting] = useState<SortingState>([{ id: "createdAt", desc: true }]);
+  const [sorting, setSorting] = useState<SortingState>([{ id: "lastActiveAt", desc: true }]);
   const [globalFilter, setGlobalFilter] = useState("");
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 20 });
   const [userToDelete, setUserToDelete] = useState<AdminUserRow | null>(null);
@@ -90,6 +90,19 @@ export default function UsersTab() {
       cell: (info) => formatDate(info.getValue()),
       sortingFn: (a, b) =>
         (a.original.createdAt?.getTime() ?? 0) - (b.original.createdAt?.getTime() ?? 0),
+      enableGlobalFilter: false,
+    }),
+    columnHelper.accessor("lastActiveAt", {
+      header: "Last Active",
+      cell: (info) => {
+        const date = info.getValue();
+        return date === null ? "Never" : formatDate(date);
+      },
+      // Most recent first when descending; never active / unknown always last.
+      sortingFn: (a, b) =>
+        (a.original.lastActiveAt?.getTime() ?? 0) - (b.original.lastActiveAt?.getTime() ?? 0),
+      sortUndefined: "last",
+      sortDescFirst: true,
       enableGlobalFilter: false,
     }),
     columnHelper.accessor("totalQuizzes", {
