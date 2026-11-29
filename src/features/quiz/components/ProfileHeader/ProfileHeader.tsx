@@ -9,10 +9,12 @@ import { Button_Style, Button_Type } from "../../../../ui/Button/Button.types";
 import "./ProfileHeader.scss";
 
 interface ProfileHeaderProps {
-  user: User;
+  user: Pick<User, "displayName" | "email" | "photoURL">;
+  /** Hides the edit buttons (viewing another user's profile). */
+  readOnly?: boolean;
 }
 
-const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
+const ProfileHeader: FC<ProfileHeaderProps> = ({ user, readOnly = false }) => {
   const setUser = useUserStore((s) => s.setUser);
 
   // --- Name Editing State ---
@@ -156,6 +158,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
               <h1 className="h3 mb-0 fw-bold">
                 {user.displayName || user.email?.split('@')[0]}
               </h1>
+              {!readOnly && (
               <Button
                 className="edit-btn"
                 isIconButton
@@ -165,6 +168,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
                 title="Edit name"
                 icon={<Edit2 size={16} />}
               />
+              )}
             </>
           )}
         </div>
@@ -205,6 +209,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
               <p className="text-muted mb-0 d-flex align-items-center gap-1">
                 <Mail size={14} /> {user.email}
               </p>
+              {!readOnly && (
               <Button
                 className="edit-btn"
                 isIconButton
@@ -214,6 +219,7 @@ const ProfileHeader: FC<ProfileHeaderProps> = ({ user }) => {
                 title="Edit email"
                 icon={<Edit2 size={14} />}
               />
+              )}
             </>
           )}
         </div>

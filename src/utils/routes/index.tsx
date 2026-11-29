@@ -12,6 +12,7 @@ const Profile = lazy(() => import("../../pages/Profile"));
 const Support = lazy(() => import("../../pages/Support"));
 const Roti = lazy(() => import("../../pages/Roti"));
 const AdminRoti = lazy(() => import("../../pages/AdminRoti"));
+const AdminUserProfile = lazy(() => import("../../pages/AdminUserProfile"));
 // MagicLinkVerification is a named export, so we need to map it to default
 const MagicLinkVerification = lazy(() => import("../../features/auth/components/MagicLinkVerification").then(module => ({ default: module.MagicLinkVerification })));
 
@@ -84,11 +85,21 @@ const routes: RouteType[] = [
   {
     path: "/admin/users",
     component: () => (
-      <RoleChecker allowedRoles={['dev']}>
+      <RoleChecker allowedRoles={['admin', 'dev']}>
         <UserManagement />
       </RoleChecker>
     ),
     name: "UserManagement",
+    protected: true,
+  },
+  {
+    path: "/admin/users/:uid",
+    component: () => (
+      <RoleChecker allowedRoles={['admin', 'dev']}>
+        <AdminUserProfile />
+      </RoleChecker>
+    ),
+    name: "AdminUserProfile",
     protected: true,
   },
   {

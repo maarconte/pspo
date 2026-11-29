@@ -18,9 +18,11 @@ import "./ProfileSessionsTable.scss";
 interface ProfileSessionsTableProps {
   history: QuizSessionStat[];
   onUpdate: () => void;
+  /** Hides the delete action (viewing another user's profile). */
+  readOnly?: boolean;
 }
 
-export const ProfileSessionsTable: FC<ProfileSessionsTableProps> = ({ history, onUpdate }) => {
+export const ProfileSessionsTable: FC<ProfileSessionsTableProps> = ({ history, onUpdate, readOnly = false }) => {
   // --- States ---
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [sessionToDelete, setSessionToDelete] = useState<string | null>(null);
@@ -65,7 +67,8 @@ export const ProfileSessionsTable: FC<ProfileSessionsTableProps> = ({ history, o
   const columns = useMemo(() => useSessionColumns({
     onDeleteRequest: handleDeleteClick,
     totalCount: history.length,
-  }), [history.length]);
+    readOnly,
+  }), [history.length, readOnly]);
 
   const table = useReactTable({
     data: sortedData,

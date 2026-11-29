@@ -16,7 +16,7 @@ import { useUserStore } from "../../../stores/useUserStore";
 
 const Header: FC<HeaderProps> = () => {
   const { user } = useUserStore();
-  const { isAdmin, isDev } = useUserRole();
+  const { isAdmin } = useUserRole();
   const navigate = useNavigate();
   const { logout } = useLogout();
 
@@ -47,7 +47,7 @@ const Header: FC<HeaderProps> = () => {
                   ROTI
                 </Link>
               )}
-              {isDev && (
+              {isAdmin && (
                 <Link to="/admin/users" className="nav-link">
                   Manage users
                 </Link>

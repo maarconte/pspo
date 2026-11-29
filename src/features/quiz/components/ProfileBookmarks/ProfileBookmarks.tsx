@@ -14,9 +14,11 @@ import { getInputType, isUserChoice, getAnswerStatus, getAnswerLabel } from "../
 interface ProfileBookmarksProps {
   history: QuizSessionStat[];
   onUpdate: () => void;
+  /** Bookmarks cannot be removed and titles refer to the user (viewing another user's profile). */
+  readOnly?: boolean;
 }
 
-const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate }) => {
+const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate, readOnly = false }) => {
   const user = useUserStore((s) => s.user);
   const allQuestions = useQuestionsStore((s) => s.allQuestions);
 
@@ -70,6 +72,8 @@ const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate }) => {
     }
   };
 
+  const title = readOnly ? "Bookmarks" : "My Bookmarks";
+
   const getQuestionData = (id: string) => {
     return allQuestions.find(q => q.id === id);
   };
@@ -77,10 +81,14 @@ const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate }) => {
   if (sessionsWithBookmarks.length === 0) {
     return (
       <div className="profile-bookmarks-section">
-        <h2 className="bookmarks-title h4">My Bookmarks</h2>
+        <h2 className="bookmarks-title h4">{title}</h2>
         <div className="empty-state">
           <BookmarkX size={48} className="text-muted" />
-          <p>You don't have any bookmarks from your previous sessions yet.</p>
+          <p>
+            {readOnly
+              ? "This user doesn't have any bookmarks yet."
+              : "You don't have any bookmarks from your previous sessions yet."}
+          </p>
         </div>
       </div>
     );
@@ -88,7 +96,7 @@ const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate }) => {
 
   return (
     <div className="profile-bookmarks-section">
-      <h2 className="bookmarks-title h4">My Bookmarks</h2>
+      <h2 className="bookmarks-title h4">{title}</h2>
 
       <div className="nav-scroll-wrapper">
         <Nav
@@ -132,7 +140,11 @@ const ProfileBookmarks: FC<ProfileBookmarksProps> = ({ history, onUpdate }) => {
                   size={20}
                   fill="#f6b223"
                   className="bookmark-icon"
-                  onClick={(e) => handleDeleteClick(activeSessionId!, detail.questionId, e)}
+                  onClick={
+                    readOnly
+                      ? undefined
+                      : (e) => handleDeleteClick(activeSessionId!, detail.questionId, e)
+                  }
                 />
                 <h3 className="question-title">{question.title}</h3>
                 <ChevronDown size={20} className="chevron" />

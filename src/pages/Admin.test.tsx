@@ -70,11 +70,7 @@ describe('Admin dashboard page', () => {
     expect(screen.getByRole('link', { name: 'Edit modules' })).toHaveAttribute('href', '/admin/modules');
   });
 
-  it('links Users to user management for devs only', async () => {
-    renderPage();
-    expect(screen.getByRole('button', { name: 'Edit users' })).toBeDisabled();
-
-    state.isDev = true;
+  it('links Users to user management for teachers too', async () => {
     renderPage();
     expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/admin/users');
   });
