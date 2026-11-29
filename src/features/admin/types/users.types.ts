@@ -3,7 +3,7 @@ export interface AdminUserRow {
   name: string;
   email: string;
   createdAt?: Date;
-  /** Quizzes completed in the current environment (one saved session = one completed quiz). */
+  /** Quizzes completed (one saved session = one completed quiz). */
   totalQuizzes: number;
   /** Completed quizzes per module (formation), most played first. */
   quizzesByModule: { module: string; count: number }[];
