@@ -42,9 +42,9 @@ export const useAdminUsers = () =>
           name: getUserDisplayName(profiles[user.uid]?.displayName, user.email),
           email: user.email,
           createdAt: user.createdAt,
-          totalSessions: userSessions.length,
-          sessionsByModule: countSessionsByModule(userSessions),
-          weeklySessions: countWeeklySessions(userSessions, now),
+          totalQuizzes: userSessions.length,
+          quizzesByModule: countSessionsByModule(userSessions),
+          weeklyQuizzes: countWeeklySessions(userSessions, now),
         };
       });
     },

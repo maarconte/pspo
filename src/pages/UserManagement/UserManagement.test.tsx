@@ -33,12 +33,12 @@ const jane: AdminUserRow = {
   name: 'Jane Doe',
   email: 'jane@example.com',
   createdAt: new Date(2026, 9, 1),
-  totalSessions: 3,
-  sessionsByModule: [
+  totalQuizzes: 3,
+  quizzesByModule: [
     { module: 'PSM', count: 2 },
     { module: 'PSPO-I', count: 1 },
   ],
-  weeklySessions: [0, 1, 0, 2],
+  weeklyQuizzes: [0, 1, 0, 2],
 };
 
 const renderPage = (entry = '/admin/users') =>

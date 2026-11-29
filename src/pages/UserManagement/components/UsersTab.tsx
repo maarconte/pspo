@@ -92,19 +92,19 @@ export default function UsersTab() {
         (a.original.createdAt?.getTime() ?? 0) - (b.original.createdAt?.getTime() ?? 0),
       enableGlobalFilter: false,
     }),
-    columnHelper.accessor("totalSessions", {
-      header: "Sessions",
+    columnHelper.accessor("totalQuizzes", {
+      header: "Quizzes",
       enableGlobalFilter: false,
       cell: (info) => {
-        const { totalSessions, sessionsByModule } = info.row.original;
-        if (totalSessions === 0) return <span className="text-muted">0</span>;
+        const { totalQuizzes, quizzesByModule } = info.row.original;
+        if (totalQuizzes === 0) return <span className="text-muted">0</span>;
         return (
           <Whisper
             placement="top"
             trigger="hover"
             speaker={
               <Tooltip>
-                {sessionsByModule.map(({ module, count }) => (
+                {quizzesByModule.map(({ module, count }) => (
                   <div key={module}>
                     {module}: {count}
                   </div>
@@ -112,16 +112,16 @@ export default function UsersTab() {
               </Tooltip>
             }
           >
-            <span className="sessions-count">{totalSessions}</span>
+            <span className="quizzes-count">{totalQuizzes}</span>
           </Whisper>
         );
       },
     }),
     columnHelper.display({
       id: "participation",
-      header: "Last 4 weeks",
+      header: "Quizzes / week",
       size: 140,
-      cell: (info) => <ParticipationSparkline weeks={info.row.original.weeklySessions} />,
+      cell: (info) => <ParticipationSparkline weeks={info.row.original.weeklyQuizzes} />,
     }),
     columnHelper.display({
       id: "actions",
