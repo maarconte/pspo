@@ -9,6 +9,15 @@ import {
 import { Button } from "../ui";
 import Counter from "../features/quiz/components/Counter/Counter";
 import DomainScores from "../features/quiz/components/DomainScores/DomainScores";
+import ExportPdfButton from "../features/quiz/components/ExportPdfButton/ExportPdfButton";
+import {
+  buildQuizPdfDomainScores,
+  buildQuizPdfQuestions,
+  getQuizPdfFileName,
+  type QuizPdfData,
+} from "../features/quiz/utils/quizPdf";
+import { formatSessionDate } from "../features/quiz/utils/sessionList";
+import { getFormationLabel } from "../utils/helpers/formationLabel";
 import { Drawer } from "rsuite";
 import Modal from "../ui/Modal/Modal";
 import QuestionCard from "../features/quiz/components/QuestionCard/QuestionCard";
@@ -271,6 +280,22 @@ export default function Quizz() {
       finishQuizz();
     }
   };
+  /** Content of the "Export PDF" file: the whole quiz, whatever the review filter. */
+  const buildPdfData = (): QuizPdfData => {
+    const answers = questions.map((_, i) => userAnswers[i]?.answer);
+    return {
+      module: getFormationLabel(formation),
+      date: formatSessionDate(Date.now()),
+      successPercent: getSuccessPercentage(),
+      passPercent: minSuccessPercent,
+      correctCount: calculateScore(),
+      answeredCount: answers.filter((a) => a !== undefined).length,
+      totalCount: questions.length,
+      domainScores: buildQuizPdfDomainScores(questions, answers),
+      questions: buildQuizPdfQuestions(questions, answers),
+    };
+  };
+
   return (
     <div className="Quizz p-2">
       <div className="container">
@@ -302,6 +327,11 @@ export default function Quizz() {
                   onClick={handleRestart}
                 />
                 <div className="d-flex gap-1">
+                  <ExportPdfButton
+                    source="quiz_results"
+                    fileName={getQuizPdfFileName(getFormationLabel(formation), Date.now())}
+                    getData={buildPdfData}
+                  />
                   <Button
                     label="Navigation"
                     style={Button_Style.OUTLINED}

@@ -28,6 +28,8 @@ import {
   formatSessionDate,
 } from "../features/quiz/utils/sessionList";
 import { getFormationLabel } from "../utils/helpers/formationLabel";
+import ExportPdfButton from "../features/quiz/components/ExportPdfButton/ExportPdfButton";
+import { buildSessionPdfData, getSessionPdfFileName } from "../features/quiz/utils/quizPdf";
 import type { Question, QuestionStat } from "../utils/types";
 
 /**
@@ -95,6 +97,13 @@ export default function QuizReview() {
               >
                 {row.successPercent}%
               </p>
+              <div className="QuizReview__actions">
+                <ExportPdfButton
+                  source="quiz_review"
+                  fileName={getSessionPdfFileName(row)}
+                  getData={() => buildSessionPdfData(row, questionById)}
+                />
+              </div>
             </header>
 
             {row.session.details.map((detail, index) => (

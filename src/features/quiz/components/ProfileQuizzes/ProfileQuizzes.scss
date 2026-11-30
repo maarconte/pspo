@@ -60,97 +60,25 @@
   }
 }
 
-.profile-quizzes-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.profile-quizzes-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.75rem;
+// Same container as the former sessions table.
+.profile-quizzes-table {
   background: #fff;
-  border: 1px solid $primary-100;
+  padding: 1.5rem;
   border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
 
-  &:hover {
-    border-color: $primary-200;
-    box-shadow: 0 4px 12px rgba(82, 54, 171, 0.06);
-  }
-
-  &__open {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 1rem 1.5rem;
-    background: none;
-    border: none;
-    text-align: left;
-    font: inherit;
-    color: $primary-800;
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: 2px solid $primary-300;
-      outline-offset: -2px;
-      border-radius: 12px;
-    }
-  }
-
-  &__session {
-    font-weight: 700;
-  }
-
-  &__separator {
-    color: $primary-300;
-  }
-
-  &__score {
-    font-weight: 700;
-  }
-
-  &__module {
-    margin-left: 0.5rem;
-    padding: 0.125rem 0.5rem;
-    border-radius: 12px;
-    background: $primary-50;
-    color: $primary-600;
-    font-size: 0.8rem;
+  .badge {
+    padding: 0.5em 0.8em;
     font-weight: 600;
   }
 
-  &__chevron {
-    margin-left: auto;
-    color: $primary-300;
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
   }
 
-  &__delete {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    margin-right: 1rem;
-    padding: 0;
-    background: transparent;
-    color: $secondary-400;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    cursor: pointer;
-
-    &:hover {
-      background: $secondary-50;
-      color: $secondary-600;
-      border-color: $secondary-200;
-    }
+  @media (max-width: 768px) {
+    padding: 1rem;
   }
 }
