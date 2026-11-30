@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import Quizz from "./Quizz";
 import { useQuestionsStore } from "../stores/useQuestionsStore";
@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import { MemoryRouter } from "react-router-dom";
 import { useCoopStore } from "../stores/useCoopStore";
 import { useRotiPromptStore } from "../features/roti";
+import * as quizPdf from "../features/quiz/utils/quizPdf";
 
 // Mocking external dependencies
 vi.mock("../stores/useQuestionsStore", () => ({
@@ -325,5 +326,28 @@ describe("Quizz Component - ROTI prompt", () => {
     fireEvent.click(screen.getAllByText("Restart Quiz")[0]);
     expect(useRotiPromptStore.getState().isOpen).toBe(true);
     expect(useRotiPromptStore.getState().formation).toBe("pspo-I");
+  });
+});
+
+describe("Quizz Component - PDF export", () => {
+  it("offers \"Export PDF\" once the quiz is finished, which downloads the results", async () => {
+    const download = vi.spyOn(quizPdf, "downloadQuizPdf").mockResolvedValue();
+    render(
+      <MemoryRouter>
+        <Quizz />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole("button", { name: "Export PDF" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Finish" }));
+    const buttons = screen.getAllByRole("button", { name: "Finish" });
+    fireEvent.click(buttons[buttons.length - 1]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Export PDF" }));
+    await waitFor(() => expect(download).toHaveBeenCalledTimes(1));
+    const [data, fileName] = download.mock.calls[0];
+    expect(data.module).toBe("PSPO-I");
+    expect(fileName).toMatch(/^study-group-pspo-i-\d{4}-\d{2}-\d{2}\.pdf$/);
+    download.mockRestore();
   });
 });

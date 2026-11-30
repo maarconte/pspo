@@ -22,7 +22,13 @@ export default function Profile() {
 
         <hr />
 
-        <ProfileContent history={history} isLoading={isLoading} error={error} refetch={refetch} />
+        <ProfileContent
+          history={history}
+          isLoading={isLoading}
+          error={error}
+          refetch={refetch}
+          getReviewPath={(sessionId) => `/profile/quizzes/${sessionId}`}
+        />
       </div>
     </div>
   );
