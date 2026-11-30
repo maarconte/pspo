@@ -3,6 +3,26 @@
 Toutes les évolutions notables du projet sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.12.0] - 2026-11-30
+
+### Ajouté
+
+- Page Admin générale `/admin` (STU-28) : indicateurs Questions, Users et Modules, graphique des quiz terminés par mois, trimestre ou année, et bloc du message d'info. L'édition des questions passe à `/admin/questions`.
+- Message d'info (STU-23, STU-24, STU-25) : édition du titre et du message, publication / dépublication (dépublication automatique au bout de 30 jours) et ciblage (« Everyone », « Connected users » ou « Visitors »). Le message s'affiche en pop-up sur la page d'accueil, une seule fois par version. L'ancienne pop-up « Did you know? » est supprimée.
+- Admin > Users (STU-33), à l'adresse `/admin/users`, ouverte aux Teachers :
+  - un onglet **Users** avec la dernière activité, le nombre de quiz réalisés et une mini-courbe des quiz par semaine ; un clic ouvre le profil de l'utilisateur en lecture seule ;
+  - un onglet **Roles**, réservé aux Developers, avec la gestion des rôles.
+- Email « décrochage / certifié ? » (STU-31) : après 15, 30 puis 45 jours d'inactivité, un email propose à l'utilisateur de déclarer sa certification depuis une page dédiée, sans connexion. Les certifications apparaissent dans une colonne « Certified » de Admin > Users.
+- Tableau « My Quizzes » sur le profil (STU-30) : un onglet par module, avec les colonnes de l'ancien tableau des sessions. Un clic sur un quiz ouvre sa revue (réponses, corrections, feedback), avec un bouton « Back » qui ramène au tableau.
+- Export PDF d'un quiz (STU-32) : téléchargement direct d'un PDF (score, score par domaine, questions avec corrections) depuis la page de résultat, la revue d'un quiz ou le tableau « My Quizzes ».
+- Modèle Excel pour importer des questions, téléchargeable depuis la page d'édition des questions et la page des modules (avec les domaines du module en liste déroulante). L'import accepte maintenant les fichiers Excel (.xlsx) en plus du CSV.
+
+### Modifié
+
+- Libellés des rôles : « Client » devient « User » et « Administrator » devient « Teacher ».
+- Les quiz enregistrés indiquent leur environnement (dev / prod), et les statistiques admin ne comptent que les comptes User.
+- Les Cloud Functions passent à Node.js 22.
+
 ## [2.11.1] - 2026-11-22
 
 ### Corrigé
