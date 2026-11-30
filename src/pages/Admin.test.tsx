@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,6 +9,8 @@ const state = vi.hoisted(() => ({
   counts: { questions: 120, users: 42, modules: 3 } as Record<string, number>,
   failing: new Set<string>(),
   message: null as InfoMessage | null,
+  setPublished: vi.fn(async (_isPublished: boolean) => {}),
+  save: vi.fn(async (_content: { title: string; message: string }) => {}),
 }));
 
 vi.mock('../features/auth/hooks/useUserRole', () => ({
@@ -25,7 +27,12 @@ vi.mock('../features/admin/api/dashboard.api', () => ({
     onUpdate(state.message);
     return () => {};
   }),
+  setInfoMessagePublished: (isPublished: boolean) => state.setPublished(isPublished),
+  saveInfoMessage: (content: { title: string; message: string }) => state.save(content),
 }));
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('react-toastify', () => ({ toast }));
 
 // recharts' ResponsiveContainer needs a real layout; render its children directly.
 vi.mock('recharts', async (importOriginal) => {
@@ -57,6 +64,9 @@ describe('Admin dashboard page', () => {
     state.isDev = false;
     state.failing.clear();
     state.message = null;
+    state.setPublished.mockClear();
+    state.save.mockClear();
+    toast.success.mockClear();
   });
 
   it('shows the three totals with their Edit shortcuts', async () => {
@@ -101,7 +111,7 @@ describe('Admin dashboard page', () => {
     expect(screen.getByRole('button', { name: 'Next period' })).toBeEnabled();
   });
 
-  it('shows the info message read-only, with the 30-day notice', async () => {
+  it('shows the info message with the 30-day notice', async () => {
     state.message = {
       title: 'Maintenance',
       message: 'The app will be down on Sunday.',
@@ -115,7 +125,6 @@ describe('Admin dashboard page', () => {
     expect(
       screen.getByText('The message will be automatically unpublished after 30 days.'),
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Edit info message' })).toBeDisabled();
     expect(screen.getByRole('switch', { name: 'Unpublished' })).not.toBeChecked();
     expect(screen.getByRole('switch', { name: 'Visitor' })).not.toBeChecked();
   });
@@ -124,5 +133,88 @@ describe('Admin dashboard page', () => {
     renderPage();
     expect(screen.getByText('No title yet')).toBeInTheDocument();
     expect(screen.getByText('No message yet')).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Unpublished' })).toBeEnabled();
+  });
+
+  it('publishes the info message and confirms with a toast', async () => {
+    state.message = { title: 'Maintenance', message: 'Down on Sunday.', isPublished: false, audience: 'connected' };
+    renderPage();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Unpublished' }));
+    await waitFor(() => expect(state.setPublished).toHaveBeenCalledWith(true));
+    expect(toast.success).toHaveBeenCalledWith('Message published');
+  });
+
+  it('unpublishes a live info message', async () => {
+    state.message = { title: 'Maintenance', message: 'Down on Sunday.', isPublished: true, publishedAt: null, audience: 'connected' };
+    renderPage();
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Published' }));
+    await waitFor(() => expect(state.setPublished).toHaveBeenCalledWith(false));
+    expect(toast.success).toHaveBeenCalledWith('Message unpublished');
+  });
+
+  describe('Edit message popup', () => {
+    const openEditor = () => fireEvent.click(screen.getByRole('button', { name: 'Edit info message' }));
+    const titleField = () => screen.getByLabelText('Title');
+    const messageField = () => screen.getByLabelText('Message');
+    const saveButton = () => screen.getByRole('button', { name: 'Save' });
+
+    it('opens with the current message and Save disabled', () => {
+      state.message = { title: 'Maintenance', message: 'Down on Sunday.', isPublished: false, audience: 'connected' };
+      renderPage();
+      openEditor();
+
+      expect(screen.getByText('Edit message')).toBeInTheDocument();
+      expect(titleField()).toHaveValue('Maintenance');
+      expect(messageField()).toHaveValue('Down on Sunday.');
+      expect(saveButton()).toBeDisabled();
+    });
+
+    it('flags empty fields as required and keeps Save disabled', () => {
+      renderPage();
+      openEditor();
+      fireEvent.blur(titleField());
+      fireEvent.blur(messageField());
+
+      expect(screen.getAllByText('This field is required')).toHaveLength(2);
+      expect(saveButton()).toBeDisabled();
+    });
+
+    it('flags a title over 50 and a message over 500 characters', () => {
+      renderPage();
+      openEditor();
+      fireEvent.change(titleField(), { target: { value: 'a'.repeat(51) } });
+      fireEvent.change(messageField(), { target: { value: 'b'.repeat(501) } });
+
+      expect(screen.getByText('50 characters max')).toBeInTheDocument();
+      expect(screen.getByText('500 characters max')).toBeInTheDocument();
+      expect(saveButton()).toBeDisabled();
+    });
+
+    it('saves a valid message, confirms with a toast and closes', async () => {
+      renderPage();
+      openEditor();
+      fireEvent.change(titleField(), { target: { value: ' New feature ' } });
+      fireEvent.change(messageField(), { target: { value: 'Bookmarks are here.' } });
+      expect(saveButton()).toBeEnabled();
+
+      fireEvent.click(saveButton());
+      await waitFor(() =>
+        expect(state.save).toHaveBeenCalledWith({ title: 'New feature', message: 'Bookmarks are here.' }),
+      );
+      expect(toast.success).toHaveBeenCalledWith('Message saved');
+      await waitFor(() => expect(screen.queryByText('Edit message')).not.toBeInTheDocument());
+    });
+
+    it('closes on Cancel without saving', () => {
+      renderPage();
+      openEditor();
+      fireEvent.change(titleField(), { target: { value: 'Draft' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+
+      expect(screen.queryByText('Edit message')).not.toBeInTheDocument();
+      expect(state.save).not.toHaveBeenCalled();
+    });
   });
 });

@@ -6,6 +6,8 @@ import {
   getDocs,
   onSnapshot,
   query,
+  serverTimestamp,
+  setDoc,
   where,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -94,4 +96,28 @@ export const subscribeToInfoMessage = (
       console.error('subscribeToInfoMessage error:', error);
       onError?.(error);
     },
+  );
+
+/**
+ * Publishes or unpublishes the info message. Publishing stamps `publishedAt`,
+ * which restarts the INFO_MESSAGE_LIFETIME_DAYS countdown and shows the
+ * popup again to users who dismissed the previous version. Admin only.
+ */
+export const setInfoMessagePublished = (isPublished: boolean): Promise<void> =>
+  setDoc(
+    doc(db, SETTINGS_COLLECTION, INFO_MESSAGE_DOC_ID),
+    isPublished ? { isPublished, publishedAt: serverTimestamp() } : { isPublished },
+    { merge: true },
+  );
+
+/**
+ * Saves the info message's title and text and publishes it (default status
+ * after an edit). `updatedAt` restarts the INFO_MESSAGE_LIFETIME_DAYS countdown
+ * and shows the popup again to users who closed the previous version. Admin only.
+ */
+export const saveInfoMessage = (content: Pick<InfoMessage, 'title' | 'message'>): Promise<void> =>
+  setDoc(
+    doc(db, SETTINGS_COLLECTION, INFO_MESSAGE_DOC_ID),
+    { ...content, isPublished: true, updatedAt: serverTimestamp() },
+    { merge: true },
   );

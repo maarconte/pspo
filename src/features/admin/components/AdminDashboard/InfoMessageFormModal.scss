@@ -1,0 +1,66 @@
+@use "../../../../assets/scss/variables" as *;
+
+.info-message-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: min(480px, 80vw);
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+
+    label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #1a1a2e;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      border: 1.5px solid rgba($primary-500, 0.2);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: #1a1a2e;
+      background: #fafafa;
+      outline: none;
+      resize: vertical;
+      transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        background 0.2s;
+
+      &:focus {
+        border-color: $primary-500;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba($primary-500, 0.1);
+      }
+
+      &[aria-invalid="true"] {
+        border-color: $secondary-500;
+      }
+    }
+  }
+
+  &__help {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__error {
+    color: $secondary-600;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  &__count {
+    font-size: 0.8rem;
+    color: #777;
+    white-space: nowrap;
+  }
+}

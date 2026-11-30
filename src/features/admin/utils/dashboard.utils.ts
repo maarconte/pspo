@@ -112,18 +112,33 @@ export const buildQuizActivity = (
 };
 
 /**
- * Whether the message is currently live: published and less than
- * INFO_MESSAGE_LIFETIME_DAYS old. A published message without a date is
- * treated as live.
+ * Version of the message (ms): its latest publication or edit. It starts the
+ * INFO_MESSAGE_LIFETIME_DAYS countdown and identifies the message the user
+ * already dismissed. `null` when the message has neither date.
+ */
+export const getInfoMessageVersion = (
+  message: Pick<InfoMessage, 'publishedAt' | 'updatedAt'> | null,
+): number | null => {
+  const dates = [message?.publishedAt, message?.updatedAt]
+    .map((ts) => ts?.toDate?.()?.getTime())
+    .filter((ms): ms is number => typeof ms === 'number');
+  return dates.length > 0 ? Math.max(...dates) : null;
+};
+
+/**
+ * Whether the message is currently live: published, and its latest
+ * publication or edit is less than INFO_MESSAGE_LIFETIME_DAYS old (it then
+ * counts as unpublished, with no write needed). A published message without
+ * a date is treated as live.
  */
 export const isInfoMessageLive = (
-  message: Pick<InfoMessage, 'isPublished' | 'publishedAt'> | null,
+  message: Pick<InfoMessage, 'isPublished' | 'publishedAt' | 'updatedAt'> | null,
   now: Date = new Date(),
 ): boolean => {
   if (!message?.isPublished) return false;
-  const publishedAt = message.publishedAt?.toDate?.();
-  if (!publishedAt) return true;
-  return now.getTime() - publishedAt.getTime() < INFO_MESSAGE_LIFETIME_DAYS * DAY_MS;
+  const version = getInfoMessageVersion(message);
+  if (version === null) return true;
+  return now.getTime() - version < INFO_MESSAGE_LIFETIME_DAYS * DAY_MS;
 };
 
 /**

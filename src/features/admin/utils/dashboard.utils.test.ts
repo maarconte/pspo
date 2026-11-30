@@ -4,6 +4,7 @@ import {
   buildQuizActivity,
   formatPeriodTitle,
   getPeriodRange,
+  getInfoMessageVersion,
   isInfoMessageLive,
   isSessionFromEnv,
   shiftPeriod,
@@ -101,6 +102,29 @@ describe('dashboard utils', () => {
 
     it('expires 30 days after publication', () => {
       expect(isInfoMessageLive({ isPublished: true, publishedAt: ts(new Date(2026, 9, 29, 15, 30)) }, now)).toBe(false);
+    });
+
+    it('restarts the 30 days from a more recent edit', () => {
+      const old = ts(new Date(2026, 8, 1));
+      expect(
+        isInfoMessageLive({ isPublished: true, publishedAt: old, updatedAt: ts(new Date(2026, 10, 20)) }, now),
+      ).toBe(true);
+      expect(isInfoMessageLive({ isPublished: true, publishedAt: old, updatedAt: old }, now)).toBe(false);
+    });
+  });
+
+  describe('getInfoMessageVersion', () => {
+    it('is the latest of publication and edit dates', () => {
+      const published = new Date(2026, 10, 1);
+      const edited = new Date(2026, 10, 10);
+      expect(getInfoMessageVersion({ publishedAt: ts(published), updatedAt: ts(edited) })).toBe(edited.getTime());
+      expect(getInfoMessageVersion({ publishedAt: ts(edited), updatedAt: ts(published) })).toBe(edited.getTime());
+      expect(getInfoMessageVersion({ publishedAt: ts(published) })).toBe(published.getTime());
+    });
+
+    it('is null without any date', () => {
+      expect(getInfoMessageVersion(null)).toBeNull();
+      expect(getInfoMessageVersion({ publishedAt: null, updatedAt: null })).toBeNull();
     });
   });
 
