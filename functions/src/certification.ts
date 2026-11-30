@@ -106,13 +106,14 @@ export const verifyCertificationToken = (token: string, secret: string, now = Da
 // Email
 // ---------------------------------------------------------------------------
 
-const REMINDER_SUBJECTS = [
+export const REMINDER_SUBJECTS = [
 	'Toujours en route vers la certification ? — Study Group',
 	'Relance : où en êtes-vous ? — Study Group',
 	'Dernière relance : êtes-vous certifié ? — Study Group',
 ];
 
-function buildReminderEmailHtml(certifyUrl: string): string {
+/** Email "décrochage / certifié ?" ; `appUrl` = racine de l'app (lien « Reprenez l'entraînement »). */
+export function buildReminderEmailHtml(certifyUrl: string, appUrl = APP_URL): string {
 	return `<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -148,7 +149,7 @@ function buildReminderEmailHtml(certifyUrl: string): string {
                 </tr>
               </table>
               <p style="margin:28px 0 0;font-size:14px;line-height:1.6;color:#8888aa;text-align:center;">
-                Pas encore ? <a href="${APP_URL}/" target="_blank" style="color:#5236ab;font-weight:600;">Reprenez l'entraînement</a>, vous y êtes presque.
+                Pas encore ? <a href="${appUrl}/" target="_blank" style="color:#5236ab;font-weight:600;">Reprenez l'entraînement</a>, vous y êtes presque.
               </p>
             </td>
           </tr>
