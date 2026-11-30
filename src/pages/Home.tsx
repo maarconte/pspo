@@ -6,7 +6,7 @@ import { AlertCircle, Clock, Layers, Play, Target, Undo2 } from "lucide-react";
 import { Button, Select } from "../ui";
 import { useQuestionsStore } from "../stores/useQuestionsStore";
 import { useUserStore } from "../features/auth/stores/useAuthStore";
-import { useInfoPopupStore } from "../stores/useInfoPopupStore";
+import { InfoPopup } from "../features/info-popup/components/InfoPopup/InfoPopup";
 import { useModules } from "../features/admin/hooks/useModules";
 import { getFormationValue } from "../utils/helpers/formationLabel";
 import { useNavigate } from "react-router-dom";
@@ -28,9 +28,6 @@ export default function Home() {
   const navigate = useNavigate();
 
   const user = useUserStore((s) => s.user);
-  const openInfoPopup = useInfoPopupStore((s) => s.open);
-  const isDismissed = useInfoPopupStore((s) => s.isDismissed);
-  const isExpired = useInfoPopupStore((s) => s.isExpired());
 
   const { modules } = useModules();
   const activeModules = modules.filter((m) => m.isActive);
@@ -68,17 +65,14 @@ export default function Home() {
   }, [questionCount, durationMinutes, minSuccessPercent, domainPercents, setQuizConfig]);
 
   const handleStartExam = () => {
-    if (!user && !isDismissed && !isExpired) {
-      openInfoPopup();
-    } else {
-      trackEvent('quiz_started', { formation, is_logged_in: !!user });
-      startNewExam();
-      navigate("/quizz");
-    }
+    trackEvent('quiz_started', { formation, is_logged_in: !!user });
+    startNewExam();
+    navigate("/quizz");
   };
 
   return (
     <div className="home-container">
+      <InfoPopup />
       <div className="home-content">
         <div className="hero-content">
           <h1 className="hero-title">

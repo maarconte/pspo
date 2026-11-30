@@ -31,18 +31,6 @@
     animation: fade-in 0.3s ease-out;
   }
 
-  &__icon-wrapper {
-    width: 64px;
-    height: 64px;
-    border-radius: 20px;
-    background: $primary-50;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: $SPACE_6;
-    color: $primary-500;
-  }
-
   &__title {
     font-size: 1.5rem;
     font-weight: 700;
@@ -53,16 +41,12 @@
   &__body {
     font-size: 1rem;
     line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     color: #4b5563;
     margin-bottom: $SPACE_8;
   }
 
-  &__highlight {
-    font-weight: 600;
-    color: $primary-600;
-    font-style: italic;
-    margin-bottom: $SPACE_4;
-  }
 
   &__footer {
     width: 100%;

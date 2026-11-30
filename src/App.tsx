@@ -7,7 +7,6 @@ import { Route, HashRouter as Router, Routes } from "react-router-dom";
 import AuthChecker from "./features/auth/components/Auth/AuthChecker";
 import { CoopDrawer } from "./features/coop/components/CoopDrawer/CoopDrawer";
 import { DocumentationDrawer } from "./features/documentation/components/DocumentationDrawer/DocumentationDrawer";
-import { InfoPopup } from "./features/info-popup/components/InfoPopup/InfoPopup";
 import { MagicLinkRedirector } from "./features/auth/components/MagicLinkRedirector/MagicLinkRedirector";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { QuestionsLoader } from "./features/quiz";
@@ -24,7 +23,6 @@ function App() {
         <CoopDrawer />
         <DocumentationDrawer />
         <UsefulLinksDrawer />
-        <InfoPopup />
         <RotiPrompt />
         <QuestionsLoader>
           <MagicLinkRedirector />
