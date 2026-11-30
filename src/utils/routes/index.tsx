@@ -13,6 +13,7 @@ const Support = lazy(() => import("../../pages/Support"));
 const Roti = lazy(() => import("../../pages/Roti"));
 const AdminRoti = lazy(() => import("../../pages/AdminRoti"));
 const AdminUserProfile = lazy(() => import("../../pages/AdminUserProfile"));
+const Certification = lazy(() => import("../../pages/Certification"));
 // MagicLinkVerification is a named export, so we need to map it to default
 const MagicLinkVerification = lazy(() => import("../../features/auth/components/MagicLinkVerification").then(module => ({ default: module.MagicLinkVerification })));
 
@@ -101,6 +102,13 @@ const routes: RouteType[] = [
     ),
     name: "AdminUserProfile",
     protected: true,
+  },
+  {
+    // Opened from the inactivity email (STU-31): the signed token replaces sign-in.
+    path: "/certification",
+    component: Certification,
+    name: "Certification",
+    protected: false,
   },
   {
     path: "/login",

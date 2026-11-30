@@ -43,6 +43,7 @@ export const useAdminUsers = () =>
           name: getUserDisplayName(profiles[user.uid]?.displayName, user.email),
           email: user.email,
           createdAt: user.createdAt,
+          certifications: user.certifications,
           lastActiveAt:
             lastActive === undefined ? undefined : lastActive ? new Date(lastActive) : null,
           totalQuizzes: userSessions.length,

@@ -64,6 +64,23 @@
 		cursor: help;
 	}
 
+	.certifications {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem;
+	}
+
+	.certification-badge {
+		display: inline-block;
+		padding: 0.125rem 0.5rem;
+		border-radius: 12px;
+		background: $success-100;
+		color: $success-700;
+		font-size: 0.8rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
 	.participation-sparkline {
 		width: 120px;
 		--sparkline-color: #{$primary-600};

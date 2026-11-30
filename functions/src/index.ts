@@ -378,3 +378,4 @@ export const getUsersProfiles = functions.https.onCall(async (_data, context) =>
 });
 
 export * from './ticketNotifications';
+export { sendInactivityEmails, confirmCertification } from './certification';

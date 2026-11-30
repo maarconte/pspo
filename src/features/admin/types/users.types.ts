@@ -1,3 +1,8 @@
+export interface UserCertification {
+  module: string;
+  certifiedAt?: Date;
+}
+
 export interface AdminUserRow {
   uid: string;
   name: string;
@@ -5,6 +10,8 @@ export interface AdminUserRow {
   createdAt?: Date;
   /** Last session refresh (or sign-in): null = never signed in, undefined = unavailable. */
   lastActiveAt?: Date | null;
+  /** Modules the user said they are certified in (inactivity email, STU-31). */
+  certifications: UserCertification[];
   /** Quizzes completed (one saved session = one completed quiz). */
   totalQuizzes: number;
   /** Completed quizzes per module (formation), most played first. */
