@@ -1,0 +1,54 @@
+@use "../assets/scss/variables" as *;
+
+.QuizReview {
+  padding: 2rem 1rem 4rem;
+
+  // "Back" stays at the top left while scrolling, under the sticky 64px header.
+  &__back {
+    position: fixed;
+    top: calc(64px + 1rem);
+    left: 1rem;
+    z-index: 900;
+
+    .btn {
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+  }
+
+  &__header {
+    text-align: center;
+    margin: 1rem 0 2rem;
+
+    h1 {
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  &__meta {
+    color: $primary-600;
+    margin-bottom: 0.75rem;
+  }
+
+  &__score {
+    display: inline-block;
+    padding: 0.25rem 1rem;
+    border-radius: 99px;
+    font-size: 1.25rem;
+    font-weight: 700;
+
+    &.is-passed {
+      background: $success-100;
+      color: $success-700;
+    }
+
+    &.is-failed {
+      background: $secondary-50;
+      color: $secondary-600;
+    }
+  }
+
+  @media (max-width: 768px) {
+    padding-top: 4rem;
+  }
+}

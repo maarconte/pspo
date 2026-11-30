@@ -1,0 +1,156 @@
+@use "../../../../assets/scss/variables" as *;
+
+// Same look as the Bookmarks and Errors blocks of the profile.
+.profile-quizzes-section {
+  margin-top: 3rem;
+  scroll-margin-top: 1rem;
+
+  .profile-quizzes-title {
+    margin-bottom: 2rem;
+    font-weight: 700;
+  }
+
+  .nav-scroll-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    margin-bottom: 1.5rem;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rs-nav-subtle.rs-nav-horizontal {
+      border-bottom: 2px solid $primary-50;
+      display: inline-flex;
+      min-width: 100%;
+
+      .rs-nav-item {
+        padding: 12px 24px;
+        font-weight: 600;
+        color: $primary-500;
+        transition: all 0.2s ease;
+
+        &::after {
+          display: none !important;
+        }
+
+        &:hover {
+          background: $primary-50;
+          color: $primary-700;
+          text-decoration: none;
+        }
+
+        &.rs-nav-item-active {
+          color: $primary-600;
+          border-bottom: 2px solid $primary-600;
+          margin-bottom: -2px;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .rs-nav-item {
+          padding: 10px 14px;
+          font-size: 0.85rem;
+        }
+      }
+    }
+  }
+}
+
+.profile-quizzes-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.profile-quizzes-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  background: #fff;
+  border: 1px solid $primary-100;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+
+  &:hover {
+    border-color: $primary-200;
+    box-shadow: 0 4px 12px rgba(82, 54, 171, 0.06);
+  }
+
+  &__open {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    text-align: left;
+    font: inherit;
+    color: $primary-800;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid $primary-300;
+      outline-offset: -2px;
+      border-radius: 12px;
+    }
+  }
+
+  &__session {
+    font-weight: 700;
+  }
+
+  &__separator {
+    color: $primary-300;
+  }
+
+  &__score {
+    font-weight: 700;
+  }
+
+  &__module {
+    margin-left: 0.5rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 12px;
+    background: $primary-50;
+    color: $primary-600;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  &__chevron {
+    margin-left: auto;
+    color: $primary-300;
+  }
+
+  &__delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-right: 1rem;
+    padding: 0;
+    background: transparent;
+    color: $secondary-400;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover {
+      background: $secondary-50;
+      color: $secondary-600;
+      border-color: $secondary-200;
+    }
+  }
+}

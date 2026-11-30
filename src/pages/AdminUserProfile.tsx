@@ -43,6 +43,7 @@ export default function AdminUserProfile() {
               isLoading={history.isLoading}
               error={history.error}
               refetch={history.refetch}
+              getReviewPath={(sessionId) => `/admin/users/${uid}/quizzes/${sessionId}`}
               readOnly
             />
           </>
