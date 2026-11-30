@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import { Trash2, Plus } from "lucide-react";
+import { Trash2, Plus, FileSpreadsheet } from "lucide-react";
 import { useDeleteDoc } from "../../../utils/hooks";
 
 import Button from "../../Button";
-import { Button_Type } from "../../Button/Button.types";
+import { Button_Style, Button_Type } from "../../Button/Button.types";
 import FileUploader from "../../FileUploader";
 import ImportPreviewModal from "./ImportPreviewModal/ImportPreviewModal";
 import Modal from "../../Modal";
@@ -12,6 +12,7 @@ import { Question } from "../../../utils/types";
 import { QUESTIONS_COLLECTION } from "../../../utils/constants";
 import { toast } from "react-toastify";
 import { useCsvQuestionImport } from "./utils/useCsvQuestionImport";
+import { downloadQuestionTemplate } from "./utils/questionTemplate";
 
 interface TableActionsProps {
   selectedQuestions: Question[];
@@ -24,6 +25,8 @@ interface TableActionsProps {
   setIsSelectNone?: React.Dispatch<React.SetStateAction<boolean>>;
   /** Raw module value ("" = all modules) driven by the table's module filter; imported questions are stamped with it. */
   importModuleType: string;
+  /** Selected module, if any: its title names the template file and its domains fill the domain drop-down. */
+  importModule?: { title: string; domains?: string[] };
 }
 const TableActions: React.FC<TableActionsProps> = ({
   selectedQuestions,
@@ -33,11 +36,25 @@ const TableActions: React.FC<TableActionsProps> = ({
   setIsSelectAll,
   setIsSelectNone,
   importModuleType,
+  importModule,
 }) => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const { handleDelete } = useDeleteDoc(QUESTIONS_COLLECTION);
   const csvImport = useCsvQuestionImport();
+  const [isDownloadingTemplate, setIsDownloadingTemplate] = useState(false);
+
+  const handleDownloadTemplate = async () => {
+    setIsDownloadingTemplate(true);
+    try {
+      await downloadQuestionTemplate({ moduleTitle: importModule?.title, domains: importModule?.domains });
+    } catch (error) {
+      console.error("Template download failed:", error);
+      toast.error("Failed to download the template");
+    } finally {
+      setIsDownloadingTemplate(false);
+    }
+  };
 
   const handleDeleteAll = async () => {
     if (!selectedQuestions || selectedQuestions.length === 0) return;
@@ -53,6 +70,14 @@ const TableActions: React.FC<TableActionsProps> = ({
 
   return (
     <div className="d-flex gap-05 justify-content-end mb-1">
+      <Button
+        label="Download template"
+        title="Excel template to import questions"
+        style={Button_Style.OUTLINED}
+        icon={<FileSpreadsheet size={16} />}
+        onClick={handleDownloadTemplate}
+        isLoader={isDownloadingTemplate}
+      />
       {importModuleType && (
         <FileUploader
           handleFile={(file: File) => csvImport.parseFile(file, importModuleType)}

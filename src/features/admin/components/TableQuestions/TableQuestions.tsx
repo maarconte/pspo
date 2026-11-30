@@ -168,6 +168,7 @@ const TableQuestions: FC = () => {
                 setSelectedQuestion={setSelectedQuestion}
                 selectedQuestion={selectedQuestion}
                 importModuleType={moduleFilter}
+                importModule={modules.find((module) => getFormationValue(module.title) === moduleFilter)}
               />
               {duplicateGroups.length > 0 && (
                 <Button

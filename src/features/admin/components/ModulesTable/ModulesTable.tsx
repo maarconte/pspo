@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { FileText, GripVertical, Layers, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { FileSpreadsheet, FileText, GripVertical, Layers, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Module } from '../../types/module.types';
 import { useQuestionsStore } from '../../../../stores/useQuestionsStore';
@@ -29,6 +29,8 @@ interface ModulesTableProps {
   onToggleStatus: (module: Module) => void;
   onDelete: (module: Module, isEmpty: boolean) => void;
   onImportCsv: (module: Module) => void;
+  /** Downloads the Excel template to import questions into this module. */
+  onDownloadTemplate: (module: Module) => void;
   onAddQuestion: (module: Module) => void;
   onReorder: (orderedIds: string[]) => void;
   togglingModuleId?: string | null;
@@ -85,6 +87,7 @@ export const ModulesTable = ({
   onToggleStatus,
   onDelete,
   onImportCsv,
+  onDownloadTemplate,
   onAddQuestion,
   onReorder,
   togglingModuleId,
@@ -207,8 +210,17 @@ export const ModulesTable = ({
                     <button
                       type="button"
                       className="modules-table__edit-btn"
+                      onClick={() => onDownloadTemplate(module)}
+                      title={`Download the question template for ${module.title}`}
+                      aria-label={`Download the question template for ${module.title}`}
+                    >
+                      <FileSpreadsheet size={16} />
+                    </button>
+                    <button
+                      type="button"
+                      className="modules-table__edit-btn"
                       onClick={() => onImportCsv(module)}
-                      title={`Importer des questions CSV pour ${module.title}`}
+                      title={`Import questions (Excel or CSV) for ${module.title}`}
                     >
                       <Upload size={16} />
                     </button>

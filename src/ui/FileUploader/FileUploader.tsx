@@ -26,6 +26,8 @@ const FileUploader = ({ handleFile }: FileUploaderProps) => {
     }
 
     const fileUploaded = event.target.files[0];
+    // Allow picking the same file again after fixing it.
+    event.target.value = "";
     handleFile(fileUploaded);
   };
   return (
@@ -39,6 +41,7 @@ const FileUploader = ({ handleFile }: FileUploaderProps) => {
 
       <input
         type="file"
+        accept=".csv,.xlsx"
         onChange={handleChange}
         ref={hiddenFileInput}
         style={{ display: "none" }} // Make the file input element invisible

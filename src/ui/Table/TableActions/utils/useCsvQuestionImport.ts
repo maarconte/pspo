@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import { useAddDoc } from "../../../../utils/hooks";
 import { QUESTIONS_COLLECTION } from "../../../../utils/constants";
 import { CsvQuestionRow, QuestionDraft, parseCsvRow } from "./csvImport";
+import { isExcelFile, readQuestionWorkbook } from "./questionTemplate";
 
 interface ParseFileOptions {
   /** Open the preview modal as soon as parsing succeeds, skipping the extra "preview" click. */
@@ -11,7 +12,7 @@ interface ParseFileOptions {
 }
 
 /**
- * Parses a CSV file into QuestionDraft[] (every row stamped with the same
+ * Parses a CSV or Excel (.xlsx) file into QuestionDraft[] (every row stamped with the same
  * moduleType), and manages the resulting preview-then-write flow. Shared by
  * the generic "Import questions" action on the Admin page and the per-module
  * import action on the Admin modules page.
@@ -22,11 +23,52 @@ export const useCsvQuestionImport = () => {
   const [isImporting, setIsImporting] = useState(false);
   const { handleAdd } = useAddDoc(QUESTIONS_COLLECTION);
 
+  const loadRows = (rows: Array<{ line: number; row: CsvQuestionRow }>, moduleType: string, options?: ParseFileOptions) => {
+    const errors: string[] = [];
+    const questions: QuestionDraft[] = [];
+
+    rows.forEach(({ line, row }) => {
+      const parsed = parseCsvRow(row, line, moduleType);
+      if ("error" in parsed) {
+        errors.push(parsed.error);
+      } else {
+        questions.push(parsed.question);
+      }
+    });
+
+    if (errors.length > 0) {
+      console.warn("Erreurs d'import CSV :", errors);
+      toast.error(
+        `${errors.length} ligne(s) ignorée(s) : ${errors
+          .slice(0, 3)
+          .join(" | ")}${errors.length > 3 ? "…" : ""}`
+      );
+    }
+
+    setCsvData(questions);
+    if (options?.autoOpenPreview && questions.length > 0) {
+      setIsPreviewOpen(true);
+    }
+  };
+
   const parseFile = (
     file: File,
     moduleType: string,
     options?: ParseFileOptions
   ) => {
+    // Excel template (.xlsx): same columns as the CSV.
+    if (isExcelFile(file)) {
+      file
+        .arrayBuffer()
+        .then(readQuestionWorkbook)
+        .then((rows) => loadRows(rows, moduleType, options))
+        .catch((error) => {
+          console.error("Error reading Excel file:", error);
+          toast.error("Could not read the Excel file");
+        });
+      return;
+    }
+
     file.text().then((text) => {
       // Without an explicit `newline`, Papa Parse's auto-detection can
       // misparse a quoted field sitting right at end-of-file. Detect the
@@ -38,31 +80,8 @@ export const useCsvQuestionImport = () => {
         skipEmptyLines: true,
         newline,
         complete: (result: ParseResult<CsvQuestionRow>) => {
-          const errors: string[] = [];
-          const questions: QuestionDraft[] = [];
-
-          result.data.forEach((row, index) => {
-            const parsed = parseCsvRow(row, index + 2, moduleType); // +1 header, +1 1-based
-            if ("error" in parsed) {
-              errors.push(parsed.error);
-            } else {
-              questions.push(parsed.question);
-            }
-          });
-
-          if (errors.length > 0) {
-            console.warn("Erreurs d'import CSV :", errors);
-            toast.error(
-              `${errors.length} ligne(s) ignorée(s) : ${errors
-                .slice(0, 3)
-                .join(" | ")}${errors.length > 3 ? "…" : ""}`
-            );
-          }
-
-          setCsvData(questions);
-          if (options?.autoOpenPreview && questions.length > 0) {
-            setIsPreviewOpen(true);
-          }
+          // +1 header, +1 1-based
+          loadRows(result.data.map((row, index) => ({ line: index + 2, row })), moduleType, options);
         },
         error: (error: Error) => {
           console.error("Error parsing CSV file:", error);

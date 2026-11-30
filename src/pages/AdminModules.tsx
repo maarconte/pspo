@@ -10,6 +10,7 @@ import { ModuleFormModal } from '../features/admin/components/ModuleFormModal/Mo
 import ModalEditQuestion from '../features/admin/components/ModalEditQuestion/ModalEditQuestion';
 import ImportPreviewModal from '../ui/Table/TableActions/ImportPreviewModal/ImportPreviewModal';
 import { useCsvQuestionImport } from '../ui/Table/TableActions/utils/useCsvQuestionImport';
+import { downloadQuestionTemplate } from '../ui/Table/TableActions/utils/questionTemplate';
 import Button from '../ui/Button/Button';
 import { Button_Type, Button_Style } from '../ui/Button/Button.types';
 import Modal from '../ui/Modal/Modal';
@@ -39,6 +40,15 @@ export default function AdminModules() {
   const handleImportCsvClick = (module: Module) => {
     setCsvImportModule(module);
     csvFileInputRef.current?.click();
+  };
+
+  const handleDownloadTemplate = async (module: Module) => {
+    try {
+      await downloadQuestionTemplate({ moduleTitle: module.title, domains: module.domains });
+    } catch (error) {
+      console.error('Template download failed:', error);
+      toast.error('Failed to download the template');
+    }
   };
 
   const handleCsvFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -159,6 +169,7 @@ export default function AdminModules() {
             onToggleStatus={handleToggleStatus}
             onDelete={handleDeleteClick}
             onImportCsv={handleImportCsvClick}
+            onDownloadTemplate={handleDownloadTemplate}
             onAddQuestion={setAddQuestionModule}
             onReorder={handleReorder}
             togglingModuleId={togglingModuleId}
@@ -212,7 +223,7 @@ export default function AdminModules() {
       <input
         ref={csvFileInputRef}
         type="file"
-        accept=".csv"
+        accept=".csv,.xlsx"
         onChange={handleCsvFileSelected}
         style={{ display: 'none' }}
       />
