@@ -1,7 +1,7 @@
 import type { Timestamp } from 'firebase/firestore';
 
-/** Who sees the published info message: signed-in users only, or every visitor. */
-export type InfoMessageAudience = 'connected' | 'visitor';
+/** Who sees the published info message: everyone, signed-in users only, or signed-out visitors only. */
+export type InfoMessageAudience = 'all' | 'connected' | 'visitor';
 
 /** Admin info message, stored in `SETTINGS_COLLECTION/INFO_MESSAGE_DOC_ID`. */
 export interface InfoMessage {

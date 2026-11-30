@@ -1,5 +1,5 @@
 import { INFO_MESSAGE_LIFETIME_DAYS, type AppEnv } from '../../../utils/constants';
-import type { ChartPeriod, InfoMessage, QuizActivityBucket } from '../types/dashboard.types';
+import type { ChartPeriod, InfoMessage, InfoMessageAudience, QuizActivityBucket } from '../types/dashboard.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -147,3 +147,18 @@ export const isInfoMessageLive = (
  */
 export const isSessionFromEnv = (sessionEnv: unknown, env: AppEnv): boolean =>
   (sessionEnv === 'dev' ? 'dev' : 'prod') === env;
+
+/**
+ * Whether the message targets this user: "all" messages are shown to
+ * everyone, "connected" ones to signed-in users only, "visitor" ones to
+ * signed-out visitors only. Messages saved without an audience target
+ * signed-in users (the default).
+ */
+export const isInfoMessageForUser = (
+  audience: InfoMessageAudience | undefined,
+  isSignedIn: boolean,
+): boolean => {
+  const target = audience ?? 'connected';
+  if (target === 'all') return true;
+  return (target === 'connected') === isSignedIn;
+};

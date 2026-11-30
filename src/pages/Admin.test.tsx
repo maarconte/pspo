@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   message: null as InfoMessage | null,
   setPublished: vi.fn(async (_isPublished: boolean) => {}),
   save: vi.fn(async (_content: { title: string; message: string }) => {}),
+  setAudience: vi.fn(async (_audience: string) => {}),
 }));
 
 vi.mock('../features/auth/hooks/useUserRole', () => ({
@@ -29,6 +30,7 @@ vi.mock('../features/admin/api/dashboard.api', () => ({
   }),
   setInfoMessagePublished: (isPublished: boolean) => state.setPublished(isPublished),
   saveInfoMessage: (content: { title: string; message: string }) => state.save(content),
+  setInfoMessageAudience: (audience: string) => state.setAudience(audience),
 }));
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -59,6 +61,10 @@ const renderPage = () =>
 const counter = (name: string) =>
   document.querySelector(`[data-counter="${name}"]`) as HTMLElement;
 
+/** Audience radio (hidden by the SelectAnswerType tile styles), found through its label. */
+const audienceRadio = (label: string) =>
+  screen.getByText(label).closest('label')!.querySelector('input') as HTMLInputElement;
+
 describe('Admin dashboard page', () => {
   beforeEach(() => {
     state.isDev = false;
@@ -66,6 +72,7 @@ describe('Admin dashboard page', () => {
     state.message = null;
     state.setPublished.mockClear();
     state.save.mockClear();
+    state.setAudience.mockClear();
     toast.success.mockClear();
   });
 
@@ -126,7 +133,7 @@ describe('Admin dashboard page', () => {
       screen.getByText('The message will be automatically unpublished after 30 days.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Unpublished' })).not.toBeChecked();
-    expect(screen.getByRole('switch', { name: 'Visitor' })).not.toBeChecked();
+    expect(audienceRadio('Visitors')).toBeChecked();
   });
 
   it('shows placeholders when no info message exists yet', () => {
@@ -152,6 +159,26 @@ describe('Admin dashboard page', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Published' }));
     await waitFor(() => expect(state.setPublished).toHaveBeenCalledWith(false));
     expect(toast.success).toHaveBeenCalledWith('Message unpublished');
+  });
+
+  it('offers three audiences, connected users by default', () => {
+    state.message = { title: 'Maintenance', message: 'Down on Sunday.', isPublished: true } as InfoMessage;
+    renderPage();
+    expect(audienceRadio('Everyone')).not.toBeChecked();
+    expect(audienceRadio('Connected users')).toBeChecked();
+    expect(audienceRadio('Visitors')).not.toBeChecked();
+  });
+
+  it.each([
+    ['Everyone', 'all'],
+    ['Visitors', 'visitor'],
+  ])('switches the audience to %s and confirms with a toast', async (label, audience) => {
+    state.message = { title: 'Maintenance', message: 'Down on Sunday.', isPublished: true, audience: 'connected' };
+    renderPage();
+
+    fireEvent.click(audienceRadio(label));
+    await waitFor(() => expect(state.setAudience).toHaveBeenCalledWith(audience));
+    expect(toast.success).toHaveBeenCalledWith('Message option saved');
   });
 
   describe('Edit message popup', () => {

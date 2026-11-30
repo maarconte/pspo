@@ -189,6 +189,21 @@
     margin-top: 1.25rem;
   }
 
+  &__audience {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+
+    .SelectAnswerType span {
+      cursor: pointer;
+    }
+
+    &[aria-busy="true"] {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+  }
+
   &__field {
     margin: 0;
     min-width: 0;

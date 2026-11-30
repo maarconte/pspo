@@ -5,6 +5,7 @@ import {
   formatPeriodTitle,
   getPeriodRange,
   getInfoMessageVersion,
+  isInfoMessageForUser,
   isInfoMessageLive,
   isSessionFromEnv,
   shiftPeriod,
@@ -110,6 +111,25 @@ describe('dashboard utils', () => {
         isInfoMessageLive({ isPublished: true, publishedAt: old, updatedAt: ts(new Date(2026, 10, 20)) }, now),
       ).toBe(true);
       expect(isInfoMessageLive({ isPublished: true, publishedAt: old, updatedAt: old }, now)).toBe(false);
+    });
+  });
+
+  describe('isInfoMessageForUser', () => {
+    it('targets signed-in users only with "connected" (the default)', () => {
+      expect(isInfoMessageForUser('connected', true)).toBe(true);
+      expect(isInfoMessageForUser('connected', false)).toBe(false);
+      expect(isInfoMessageForUser(undefined, true)).toBe(true);
+      expect(isInfoMessageForUser(undefined, false)).toBe(false);
+    });
+
+    it('targets signed-out visitors only with "visitor"', () => {
+      expect(isInfoMessageForUser('visitor', false)).toBe(true);
+      expect(isInfoMessageForUser('visitor', true)).toBe(false);
+    });
+
+    it('targets everyone with "all"', () => {
+      expect(isInfoMessageForUser('all', true)).toBe(true);
+      expect(isInfoMessageForUser('all', false)).toBe(true);
     });
   });
 

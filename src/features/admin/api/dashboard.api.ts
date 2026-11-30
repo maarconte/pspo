@@ -19,7 +19,7 @@ import {
   QUESTIONS_COLLECTION,
   SETTINGS_COLLECTION,
 } from '../../../utils/constants';
-import type { AdminCounter, InfoMessage } from '../types/dashboard.types';
+import type { AdminCounter, InfoMessage, InfoMessageAudience } from '../types/dashboard.types';
 import { isSessionFromEnv } from '../utils/dashboard.utils';
 import type { UserRole } from '../../auth/types/roles.types';
 
@@ -121,3 +121,7 @@ export const saveInfoMessage = (content: Pick<InfoMessage, 'title' | 'message'>)
     { ...content, isPublished: true, updatedAt: serverTimestamp() },
     { merge: true },
   );
+
+/** Sets who sees the info message popup (signed-in users or visitors). Admin only. */
+export const setInfoMessageAudience = (audience: InfoMessageAudience): Promise<void> =>
+  setDoc(doc(db, SETTINGS_COLLECTION, INFO_MESSAGE_DOC_ID), { audience }, { merge: true });

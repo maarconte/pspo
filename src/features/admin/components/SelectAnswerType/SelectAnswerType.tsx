@@ -10,6 +10,7 @@ const SelectAnswerType: FC<SelectAnswerTypeProps> = ({
   id,
   className,
   label,
+  icon,
   value: _value,
   onChange: _onChange,
   ...rest
@@ -29,13 +30,13 @@ const SelectAnswerType: FC<SelectAnswerTypeProps> = ({
           {...rest}
         />
         <span className="d-flex gap-05 align-items-center">
-          {id === "M" ? (
+          {icon ?? (id === "M" ? (
             <CheckSquare size={16} color="#8b78c7" />
           ) : id === "S" ? (
             <Circle size={16} color="#8b78c7" />
           ) : (
             <ToggleRight size={16} color="#8b78c7" />
-          )}
+          ))}
           {label}
         </span>
       </label>

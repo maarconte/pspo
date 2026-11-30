@@ -1,4 +1,5 @@
 import { LucideIcon } from "lucide-react";
+import { ReactNode } from "react";
 
 export interface SelectAnswerTypeProps {
   value: string;
@@ -12,6 +13,8 @@ export interface SelectAnswerTypeProps {
   id: string;
   className?: string;
   label?: string;
+  /** Overrides the answer-type icon, to reuse the radio for other choices. */
+  icon?: ReactNode;
 }
 
 export interface AnswerTypeOption {
