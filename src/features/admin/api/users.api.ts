@@ -1,13 +1,14 @@
 import { collection, collectionGroup, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../../lib/firebase/firestore';
 import type { UserRole } from '../../auth/types/roles.types';
-import type { UserSessionSummary } from '../types/users.types';
+import type { UserCertification, UserSessionSummary } from '../types/users.types';
 
 export interface UserDoc {
   uid: string;
   email: string;
   role: UserRole;
   createdAt?: Date;
+  certifications: UserCertification[];
 }
 
 const toUserDoc = (id: string, data: Record<string, unknown>): UserDoc => ({
@@ -15,6 +16,11 @@ const toUserDoc = (id: string, data: Record<string, unknown>): UserDoc => ({
   email: typeof data.email === 'string' ? data.email : '',
   role: (data.role as UserRole) || 'client',
   createdAt: (data.createdAt as { toDate?: () => Date } | undefined)?.toDate?.(),
+  certifications: Array.isArray(data.certifications)
+    ? data.certifications.flatMap((c: { module?: unknown; certifiedAt?: { toDate?: () => Date } }) =>
+        typeof c?.module === 'string' ? [{ module: c.module, certifiedAt: c.certifiedAt?.toDate?.() }] : [],
+      )
+    : [],
 });
 
 /** Accounts with the "client" role (no teachers or developers). Admin only. */

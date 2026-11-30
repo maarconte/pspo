@@ -105,6 +105,27 @@ export default function UsersTab() {
       sortDescFirst: true,
       enableGlobalFilter: false,
     }),
+    columnHelper.accessor((row) => row.certifications.map((c) => c.module).join(", "), {
+      id: "certified",
+      header: "Certified",
+      cell: (info) => {
+        const { certifications } = info.row.original;
+        if (certifications.length === 0) return <span className="text-muted">—</span>;
+        return (
+          <div className="certifications">
+            {certifications.map(({ module, certifiedAt }) => (
+              <span
+                key={module}
+                className="certification-badge"
+                title={certifiedAt ? `Reported on ${formatDate(certifiedAt)}` : undefined}
+              >
+                {module}
+              </span>
+            ))}
+          </div>
+        );
+      },
+    }),
     columnHelper.accessor("totalQuizzes", {
       header: "Quizzes",
       enableGlobalFilter: false,

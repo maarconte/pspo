@@ -9,7 +9,8 @@
 		"deploy": "firebase deploy --only functions",
 		"logs": "firebase functions:log",
 		"copy-questions-to-dev": "node scripts/copy-questions-to-dev.js",
-		"migrate-psm-casing": "node scripts/migrate-psm-casing.js"
+		"migrate-psm-casing": "node scripts/migrate-psm-casing.js",
+		"certification-link": "node scripts/certification-link.js"
 	},
 	"engines": {
 		"node": "22"

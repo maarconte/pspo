@@ -40,6 +40,7 @@ const jane: AdminUserRow = {
     { module: 'PSPO-I', count: 1 },
   ],
   weeklyQuizzes: [0, 1, 0, 2],
+  certifications: [],
 };
 
 const renderPage = (entry = '/admin/users') =>
@@ -99,6 +100,12 @@ describe('UserManagement page', () => {
     expect(names).toEqual(['Jane Doe', 'Old Timer', 'Never Seen']);
     expect(screen.getByText('Nov 20, 2026')).toBeInTheDocument();
     expect(screen.getByText('Never')).toBeInTheDocument();
+  });
+
+  it('shows the modules the user reported being certified in', () => {
+    state.users = [{ ...jane, certifications: [{ module: 'PSPO-I', certifiedAt: new Date(2026, 10, 25) }] }];
+    renderPage();
+    expect(screen.getByText('PSPO-I')).toHaveAttribute('title', 'Reported on Nov 25, 2026');
   });
 
   it('opens the profile when the row is clicked', () => {
