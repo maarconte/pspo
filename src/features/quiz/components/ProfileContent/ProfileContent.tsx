@@ -1,10 +1,10 @@
-import QuizStatsChart from "../QuizStatsChart/QuizStatsChart";
-import StatsOverview from "../QuizStatsChart/StatsOverview";
+import { Loader } from "../../../../ui";
 import ProfileBookmarks from "../ProfileBookmarks/ProfileBookmarks";
 import ProfileErrors from "../ProfileErrors/ProfileErrors";
 import ProfileQuizzes from "../ProfileQuizzes/ProfileQuizzes";
-import { Loader } from "../../../../ui";
 import type { QuizSessionStat } from "../../../../utils/types";
+import QuizStatsChart from "../QuizStatsChart/QuizStatsChart";
+import StatsOverview from "../QuizStatsChart/StatsOverview";
 
 interface ProfileContentProps {
   history: QuizSessionStat[] | undefined;
@@ -32,7 +32,8 @@ export default function ProfileContent({
 
       {error && (
         <div className="alert alert-danger">
-          An error occurred while retrieving {readOnly ? "the" : "your"} statistics.
+          An error occurred while retrieving {readOnly ? "the" : "your"}{" "}
+          statistics.
         </div>
       )}
 
@@ -40,29 +41,33 @@ export default function ProfileContent({
         <>
           <StatsOverview data={history} />
 
-          <h2 className="h4 mb-4 mt-5">{readOnly ? "Progress" : "My Progress"}</h2>
+          <h2 className="h4 mb-4 mt-5">
+            {readOnly ? "Progress" : "My Progress"}
+          </h2>
           <div className="mb-5">
-            <h3 className="h5 text-center mb-4 text-primary">Success Rate (%)</h3>
+            <h3 className="h5 text-center mb-4 text-primary">
+              Success Rate (%)
+            </h3>
             <QuizStatsChart data={history} metric="successRate" />
-            <h3 className="h5 text-center mb-4 text-primary">Average Time (m)</h3>
+            <h3 className="h5 text-center mb-4 text-primary">
+              Average Time (m)
+            </h3>
             <QuizStatsChart data={history} metric="avgTime" />
           </div>
+          <ProfileQuizzes
+            history={history}
+            onUpdate={refetch}
+            getReviewPath={getReviewPath}
+            readOnly={readOnly}
+          />
 
-          <div className="row mb-3">
-            <div className="col-12">
-              <ProfileBookmarks history={history} onUpdate={refetch} readOnly={readOnly} />
-            </div>
-            <div className="col-12">
-              <ProfileQuizzes
-                history={history}
-                onUpdate={refetch}
-                getReviewPath={getReviewPath}
-                readOnly={readOnly}
-              />
-            </div>
-            <div className="col-12">
-              <ProfileErrors history={history} />
-            </div>
+          <div className=" mb-3">
+            <ProfileBookmarks
+              history={history}
+              onUpdate={refetch}
+              readOnly={readOnly}
+            />
+            <ProfileErrors history={history} />
           </div>
         </>
       )}
@@ -70,7 +75,9 @@ export default function ProfileContent({
       {!isLoading && !error && history && history.length === 0 && (
         <div className="d-flex justify-content-center align-items-center bg-light p-5 rounded">
           <p className="text-muted fw-bold">
-            {readOnly ? "This user hasn't taken any quiz yet." : "No data available yet. Take a quiz!"}
+            {readOnly
+              ? "This user hasn't taken any quiz yet."
+              : "No data available yet. Take a quiz!"}
           </p>
         </div>
       )}
