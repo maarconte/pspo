@@ -15,8 +15,12 @@ import {
 import type { QuizSessionStat } from "../../../../utils/types";
 import QuizStatsChart from "../QuizStatsChart/QuizStatsChart";
 import StatsOverview from "../QuizStatsChart/StatsOverview";
+import AllModulesOverview from "../QuizStatsChart/AllModulesOverview";
+import { useUserCertifications } from "../../hooks/useUserCertifications";
 
 interface ProfileContentProps {
+  /** Owner of the profile (for their certifications). */
+  userId: string;
   history: QuizSessionStat[] | undefined;
   isLoading: boolean;
   error: Error | null;
@@ -38,7 +42,9 @@ export default function ProfileContent({
   refetch,
   getReviewPath,
   readOnly = false,
+  userId,
 }: ProfileContentProps) {
+  const certifications = useUserCertifications(userId);
   const returnState = useLocation().state as MyQuizzesLocationState | null;
   const sessions = history ?? [];
   const modules = getSessionModules(buildSessionRows(sessions));
@@ -51,8 +57,9 @@ export default function ProfileContent({
     selectedTab === ALL_MODULES_TAB || modules.includes(selectedTab)
       ? selectedTab
       : ALL_MODULES_TAB;
+  const isAllTab = activeTab === ALL_MODULES_TAB;
   const moduleHistory =
-    activeTab === ALL_MODULES_TAB
+    isAllTab
       ? sessions
       : sessions.filter((session) => session.formation === activeTab);
 
@@ -75,21 +82,33 @@ export default function ProfileContent({
             onSelect={setSelectedTab}
           />
 
-          <StatsOverview data={moduleHistory} />
+          {isAllTab ? (
+            <AllModulesOverview
+              data={sessions}
+              certificationCount={certifications.data?.length}
+            />
+          ) : (
+            <StatsOverview data={moduleHistory} />
+          )}
 
-          <h2 className="h4 mb-4 mt-5">
-            {readOnly ? "Progress" : "My Progress"}
-          </h2>
-          <div className="mb-5">
-            <h3 className="h5 text-center mb-4 text-primary">
-              Success Rate (%)
-            </h3>
-            <QuizStatsChart data={moduleHistory} metric="successRate" />
-            <h3 className="h5 text-center mb-4 text-primary">
-              Average Time (m)
-            </h3>
-            <QuizStatsChart data={moduleHistory} metric="avgTime" />
-          </div>
+          {/* Progress, bookmarks and errors only make sense within one module. */}
+          {!isAllTab && (
+            <>
+              <h2 className="h4 mb-4 mt-5">
+                {readOnly ? "Progress" : "My Progress"}
+              </h2>
+              <div className="mb-5">
+                <h3 className="h5 text-center mb-4 text-primary">
+                  Success Rate (%)
+                </h3>
+                <QuizStatsChart data={moduleHistory} metric="successRate" />
+                <h3 className="h5 text-center mb-4 text-primary">
+                  Average Time (m)
+                </h3>
+                <QuizStatsChart data={moduleHistory} metric="avgTime" />
+              </div>
+            </>
+          )}
           <ProfileQuizzes
             history={history}
             activeModule={activeTab}
@@ -98,14 +117,16 @@ export default function ProfileContent({
             readOnly={readOnly}
           />
 
-          <div className=" mb-3">
-            <ProfileBookmarks
-              history={moduleHistory}
-              onUpdate={refetch}
-              readOnly={readOnly}
-            />
-            <ProfileErrors history={moduleHistory} />
-          </div>
+          {!isAllTab && (
+            <div className=" mb-3">
+              <ProfileBookmarks
+                history={moduleHistory}
+                onUpdate={refetch}
+                readOnly={readOnly}
+              />
+              <ProfileErrors history={moduleHistory} />
+            </div>
+          )}
         </>
       )}
 

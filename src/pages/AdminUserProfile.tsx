@@ -39,6 +39,7 @@ export default function AdminUserProfile() {
             <ProfileHeader user={profile.data.user} readOnly />
             <hr />
             <ProfileContent
+              userId={profile.data.user.uid}
               history={history.data}
               isLoading={history.isLoading}
               error={history.error}

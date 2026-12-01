@@ -23,6 +23,7 @@ export default function Profile() {
         <hr />
 
         <ProfileContent
+          userId={user.uid}
           history={history}
           isLoading={isLoading}
           error={error}

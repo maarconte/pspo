@@ -8,6 +8,16 @@ const formations = (sessions: QuizSessionStat[]) => sessions.map((s) => s.format
 vi.mock('../QuizStatsChart/StatsOverview', () => ({
   default: ({ data }: { data: QuizSessionStat[] }) => <p>overview {formations(data)}</p>,
 }));
+vi.mock('../QuizStatsChart/AllModulesOverview', () => ({
+  default: ({ data, certificationCount }: { data: QuizSessionStat[]; certificationCount?: number }) => (
+    <p>
+      all-overview {formations(data)} certifications {String(certificationCount)}
+    </p>
+  ),
+}));
+vi.mock('../../hooks/useUserCertifications', () => ({
+  useUserCertifications: (uid: string) => ({ data: uid === 'me' ? [{ module: 'PSPO-I' }] : undefined }),
+}));
 vi.mock('../QuizStatsChart/QuizStatsChart', () => ({
   default: ({ data, metric }: { data: QuizSessionStat[]; metric: string }) => (
     <p>
@@ -49,6 +59,7 @@ const renderContent = (state?: unknown) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: '/profile', state }]}>
       <ProfileContent
+        userId="me"
         history={history}
         isLoading={false}
         error={null}
@@ -66,14 +77,29 @@ describe('ProfileContent', () => {
     expect(tab('All')).toBeInTheDocument();
     expect(tab('PSM-I')).toBeInTheDocument();
     expect(tab('PSPO-I')).toBeInTheDocument();
-    expect(screen.getByText('overview pspo-I,PSM-I')).toBeInTheDocument();
     expect(screen.getByText('quizzes all pspo-I,PSM-I')).toBeInTheDocument();
+  });
+
+  it('shows the totals of every module, with the certifications, on the All tab', () => {
+    renderContent();
+    expect(screen.getByText('all-overview pspo-I,PSM-I certifications 1')).toBeInTheDocument();
+    expect(screen.queryByText(/^overview /)).not.toBeInTheDocument();
+  });
+
+  it('hides progress, bookmarks and errors on the All tab', () => {
+    renderContent();
+    expect(screen.queryByRole('heading', { name: 'My Progress' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/^chart /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^bookmarks /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^errors /)).not.toBeInTheDocument();
   });
 
   it('filters every section by the selected module', () => {
     renderContent();
     fireEvent.click(tab('PSM-I'));
     expect(screen.getByText('overview PSM-I')).toBeInTheDocument();
+    expect(screen.queryByText(/^all-overview /)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'My Progress' })).toBeInTheDocument();
     expect(screen.getByText('chart successRate PSM-I')).toBeInTheDocument();
     expect(screen.getByText('chart avgTime PSM-I')).toBeInTheDocument();
     expect(screen.getByText('bookmarks PSM-I')).toBeInTheDocument();
@@ -89,6 +115,6 @@ describe('ProfileContent', () => {
 
   it('falls back to all modules for a tab without sessions', () => {
     renderContent({ tab: 'gone' });
-    expect(screen.getByText('overview pspo-I,PSM-I')).toBeInTheDocument();
+    expect(screen.getByText(/^all-overview pspo-I,PSM-I/)).toBeInTheDocument();
   });
 });
