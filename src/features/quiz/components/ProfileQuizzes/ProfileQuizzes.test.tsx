@@ -60,6 +60,7 @@ const renderList = (props: Partial<Parameters<typeof ProfileQuizzes>[0]> = {}) =
           element={
             <ProfileQuizzes
               history={history}
+              activeModule="all"
               onUpdate={vi.fn()}
               getReviewPath={(id) => `/profile/quizzes/${id}`}
               {...props}
@@ -102,16 +103,15 @@ describe('ProfileQuizzes', () => {
     expect(rowTexts()).toEqual(['Session #3 PSPO-I 75%', 'Session #2 PSM-I 100%', 'Session #1 PSPO-I 50%']);
   });
 
-  it('has one tab per module', () => {
-    renderList();
-    fireEvent.click(screen.getByText('PSM-I', { selector: '.rs-nav-item, .rs-nav-item *' }));
+  it('shows only the sessions of the active module, keeping the global numbering', () => {
+    renderList({ activeModule: 'PSM-I' });
     expect(rowTexts()).toEqual(['Session #2 PSM-I 100%']);
   });
 
   it('opens the review of a session, remembering the tab', () => {
-    renderList();
+    renderList({ activeModule: 'PSM-I' });
     fireEvent.click(screen.getByText('Session #2'));
-    expect(screen.getByText('review {"tab":"all"}')).toBeInTheDocument();
+    expect(screen.getByText('review {"tab":"PSM-I"}')).toBeInTheDocument();
   });
 
   it('puts the PDF export left of the delete button', () => {
@@ -149,12 +149,18 @@ describe('ProfileQuizzes', () => {
 });
 
 describe('ProfileQuizzes with several pages', () => {
-  it('switches tabs, back to the first page', () => {
+  it('goes back to the first page when the module changes', () => {
     const many = Array.from({ length: 20 }, (_, i) => session(`s${i}`, i % 2 ? 'PSM-I' : 'pspo-I', i + 1, 2));
-    renderList({ history: many });
-    fireEvent.click(screen.getByText('PSM-I', { selector: '.rs-nav-item, .rs-nav-item *' }));
-    expect(rowTexts()).toHaveLength(10);
-    fireEvent.click(screen.getByText('All', { selector: '.rs-nav-item, .rs-nav-item *' }));
+    const tree = (activeModule: string) => (
+      <MemoryRouter>
+        <ProfileQuizzes history={many} activeModule={activeModule} onUpdate={vi.fn()} getReviewPath={(id) => id} />
+      </MemoryRouter>
+    );
+    const { rerender } = render(tree('all'));
     expect(rowTexts()).toHaveLength(15);
+    fireEvent.click(screen.getByRole('button', { name: '2' }));
+    expect(rowTexts()).toHaveLength(5);
+    rerender(tree('PSM-I'));
+    expect(rowTexts()).toHaveLength(10);
   });
 });

@@ -1,7 +1,17 @@
+import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Loader } from "../../../../ui";
 import ProfileBookmarks from "../ProfileBookmarks/ProfileBookmarks";
 import ProfileErrors from "../ProfileErrors/ProfileErrors";
-import ProfileQuizzes from "../ProfileQuizzes/ProfileQuizzes";
+import ProfileQuizzes, {
+  type MyQuizzesLocationState,
+} from "../ProfileQuizzes/ProfileQuizzes";
+import ProfileModuleTabs from "../ProfileModuleTabs/ProfileModuleTabs";
+import {
+  ALL_MODULES_TAB,
+  buildSessionRows,
+  getSessionModules,
+} from "../../utils/sessionList";
 import type { QuizSessionStat } from "../../../../utils/types";
 import QuizStatsChart from "../QuizStatsChart/QuizStatsChart";
 import StatsOverview from "../QuizStatsChart/StatsOverview";
@@ -17,7 +27,10 @@ interface ProfileContentProps {
   readOnly?: boolean;
 }
 
-/** Quiz stats, progress charts, bookmarks, finished quizzes and errors of a profile. */
+/**
+ * Quiz stats, progress charts, bookmarks, finished quizzes and errors of a
+ * profile, filtered by a module tab ("All" or one module).
+ */
 export default function ProfileContent({
   history,
   isLoading,
@@ -26,6 +39,23 @@ export default function ProfileContent({
   getReviewPath,
   readOnly = false,
 }: ProfileContentProps) {
+  const returnState = useLocation().state as MyQuizzesLocationState | null;
+  const sessions = history ?? [];
+  const modules = getSessionModules(buildSessionRows(sessions));
+  // Back from a quiz review: reopen the tab it was opened from.
+  const [selectedTab, setSelectedTab] = useState(
+    () => returnState?.tab ?? ALL_MODULES_TAB,
+  );
+  // A module whose sessions were all deleted (or not loaded yet) falls back to "All".
+  const activeTab =
+    selectedTab === ALL_MODULES_TAB || modules.includes(selectedTab)
+      ? selectedTab
+      : ALL_MODULES_TAB;
+  const moduleHistory =
+    activeTab === ALL_MODULES_TAB
+      ? sessions
+      : sessions.filter((session) => session.formation === activeTab);
+
   return (
     <div className="mt-4">
       {isLoading && <Loader />}
@@ -39,7 +69,13 @@ export default function ProfileContent({
 
       {!isLoading && !error && history && history.length > 0 && (
         <>
-          <StatsOverview data={history} />
+          <ProfileModuleTabs
+            modules={modules}
+            activeTab={activeTab}
+            onSelect={setSelectedTab}
+          />
+
+          <StatsOverview data={moduleHistory} />
 
           <h2 className="h4 mb-4 mt-5">
             {readOnly ? "Progress" : "My Progress"}
@@ -48,14 +84,15 @@ export default function ProfileContent({
             <h3 className="h5 text-center mb-4 text-primary">
               Success Rate (%)
             </h3>
-            <QuizStatsChart data={history} metric="successRate" />
+            <QuizStatsChart data={moduleHistory} metric="successRate" />
             <h3 className="h5 text-center mb-4 text-primary">
               Average Time (m)
             </h3>
-            <QuizStatsChart data={history} metric="avgTime" />
+            <QuizStatsChart data={moduleHistory} metric="avgTime" />
           </div>
           <ProfileQuizzes
             history={history}
+            activeModule={activeTab}
             onUpdate={refetch}
             getReviewPath={getReviewPath}
             readOnly={readOnly}
@@ -63,11 +100,11 @@ export default function ProfileContent({
 
           <div className=" mb-3">
             <ProfileBookmarks
-              history={history}
+              history={moduleHistory}
               onUpdate={refetch}
               readOnly={readOnly}
             />
-            <ProfileErrors history={history} />
+            <ProfileErrors history={moduleHistory} />
           </div>
         </>
       )}

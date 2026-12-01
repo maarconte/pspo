@@ -2,7 +2,6 @@ import "./ProfileQuizzes.scss";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Nav } from "rsuite";
 import { Trash2 } from "lucide-react";
 import { toast } from "react-toastify";
 import {
@@ -31,7 +30,6 @@ import {
   ALL_MODULES_TAB,
   SESSION_PASS_PERCENT,
   buildSessionRows,
-  getSessionModules,
   type SessionRow,
 } from "../../utils/sessionList";
 
@@ -45,7 +43,10 @@ export interface MyQuizzesLocationState {
 }
 
 interface ProfileQuizzesProps {
+  /** Every session (numbering is global, whatever the active module). */
   history: QuizSessionStat[];
+  /** Module tab selected above the profile stats (`ALL_MODULES_TAB` for every module). */
+  activeModule: string;
   onUpdate: () => void;
   /** Path of the review page of a session. */
   getReviewPath: (sessionId: string) => string;
@@ -79,12 +80,13 @@ const formatMinutes = (ms: number | undefined, digits: number) =>
 const stopRowClick = (event: React.MouseEvent) => event.stopPropagation();
 
 /**
- * "My Quizzes" table of the profile: finished quizzes, latest first, with one
- * tab per module. A row opens the quiz review (answers + corrections); the
+ * "My Quizzes" table of the profile: finished quizzes, latest first, filtered
+ * by the module tab of the profile. A row opens the quiz review (answers + corrections); the
  * last column downloads the quiz as a PDF and deletes it.
  */
 export default function ProfileQuizzes({
   history,
+  activeModule,
   onUpdate,
   getReviewPath,
   readOnly = false,
@@ -98,13 +100,6 @@ export default function ProfileQuizzes({
 
   // Stable rows: TanStack Table recomputes (and resets its page) whenever `data` changes identity.
   const rows = useMemo(() => buildSessionRows(history), [history]);
-  const modules = getSessionModules(rows);
-  const [activeTab, setActiveTab] = useState(() =>
-    returnState?.tab &&
-    (returnState.tab === ALL_MODULES_TAB || modules.includes(returnState.tab))
-      ? returnState.tab
-      : ALL_MODULES_TAB,
-  );
   const [sessionToDelete, setSessionToDelete] = useState<SessionRow | null>(
     null,
   );
@@ -112,6 +107,13 @@ export default function ProfileQuizzes({
     { id: "date", desc: true },
   ]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 15 });
+
+  // Another module tab: back to the first page.
+  const [prevModule, setPrevModule] = useState(activeModule);
+  if (prevModule !== activeModule) {
+    setPrevModule(activeModule);
+    setPagination((p) => ({ ...p, pageIndex: 0 }));
+  }
 
   // Back from a quiz review: scroll to this table instead of the top of the page.
   useEffect(() => {
@@ -121,18 +123,13 @@ export default function ProfileQuizzes({
   }, [returnState?.scrollTo]);
 
   const visibleRows =
-    activeTab === ALL_MODULES_TAB
+    activeModule === ALL_MODULES_TAB
       ? rows
-      : rows.filter((row) => row.formation === activeTab);
-
-  const selectTab = (tab: string) => {
-    setActiveTab(tab);
-    setPagination((p) => ({ ...p, pageIndex: 0 }));
-  };
+      : rows.filter((row) => row.formation === activeModule);
 
   const openReview = (row: SessionRow) =>
     navigate(getReviewPath(row.id), {
-      state: { tab: activeTab } satisfies MyQuizzesLocationState,
+      state: { tab: activeModule } satisfies MyQuizzesLocationState,
     });
 
   const confirmDelete = async () => {
@@ -265,7 +262,7 @@ export default function ProfileQuizzes({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getRowId: (row) => row.id,
-    // The page is reset by `selectTab`; the automatic reset would loop on each data change.
+    // The page is reset on module change; the automatic reset would loop on each data change.
     autoResetPageIndex: false,
   });
 
@@ -278,21 +275,6 @@ export default function ProfileQuizzes({
       <h2 className="profile-quizzes-title h4">
         {readOnly ? "Quizzes" : "My Quizzes"}
       </h2>
-
-      <div className="nav-scroll-wrapper">
-        <Nav
-          appearance="subtle"
-          activeKey={activeTab}
-          onSelect={(key) => selectTab(String(key))}
-        >
-          <Nav.Item eventKey={ALL_MODULES_TAB}>All</Nav.Item>
-          {modules.map((module) => (
-            <Nav.Item key={module} eventKey={module}>
-              {getFormationLabel(module)}
-            </Nav.Item>
-          ))}
-        </Nav>
-      </div>
 
       <Table data={table} onRowClick={openReview} />
 
