@@ -2,46 +2,50 @@ import "./style.scss";
 import "./style-mobile.scss";
 
 import { FC, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { Copy } from "lucide-react";
-import { useDeleteDoc } from "../../../../utils/hooks";
-import { useQuestionsStore } from "../../../../stores/useQuestionsStore";
-import { useModules } from "../../hooks/useModules";
-import { getFormationValue } from "../../../../utils/helpers/formationLabel";
-import { useQuestionColumns } from "./hooks/useQuestionColumns";
-import { fuzzyFilter } from "./utils/tableUtils";
-import { findDuplicateQuestions } from "./utils/duplicateDetection";
 import {
   SortingState,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  useReactTable
+  useReactTable,
 } from "@tanstack/react-table";
-import { Question } from "../../../../utils/types";
-import { QUESTIONS_COLLECTION } from "../../../../utils/constants";
-import { toast } from "react-toastify";
 
 import Button from "../../../../ui/Button/Button";
 import { Button_Style } from "../../../../ui/Button/Button.types";
-import Select from "../../../../ui/Select/Select";
-import TableActions from "../../../../ui/Table/TableActions/TableActions";
-import TableSearch from "../../../../ui/Table/TableSearch";
-import Table from "../../../../ui/Table/Table";
+import { Copy } from "lucide-react";
+import DuplicateQuestionsModal from "./DuplicateQuestionsModal/DuplicateQuestionsModal";
 import Modal from "../../../../ui/Modal/Modal";
 import ModalEditQuestion from "../ModalEditQuestion/ModalEditQuestion";
-import DuplicateQuestionsModal from "./DuplicateQuestionsModal/DuplicateQuestionsModal";
+import { QUESTIONS_COLLECTION } from "../../../../utils/constants";
+import { Question } from "../../../../utils/types";
+import Select from "../../../../ui/Select/Select";
+import Table from "../../../../ui/Table/Table";
+import TableActions from "../../../../ui/Table/TableActions/TableActions";
+import TableSearch from "../../../../ui/Table/TableSearch";
+import { findDuplicateQuestions } from "./utils/duplicateDetection";
+import { fuzzyFilter } from "./utils/tableUtils";
+import { getFormationValue } from "../../../../utils/helpers/formationLabel";
+import { toast } from "react-toastify";
+import { useDeleteDoc } from "../../../../utils/hooks";
+import { useModules } from "../../hooks/useModules";
+import { useQuestionColumns } from "./hooks/useQuestionColumns";
+import { useQuestionsStore } from "../../../../stores/useQuestionsStore";
+import { useSearchParams } from "react-router-dom";
 
 const TableQuestions: FC = () => {
   // --- States ---
   const [searchParams] = useSearchParams();
   const [globalFilter, setGlobalFilter] = useState("");
-  const [moduleFilter, setModuleFilter] = useState(() => searchParams.get("module") ?? "");
+  const [moduleFilter, setModuleFilter] = useState(
+    () => searchParams.get("module") ?? "",
+  );
   const [sorting, setSorting] = useState<SortingState>([]);
   const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: 50 });
-  
-  const [selectedQuestion, setSelectedQuestion] = useState<Question | undefined>();
+
+  const [selectedQuestion, setSelectedQuestion] = useState<
+    Question | undefined
+  >();
   const [selectedQuestions, setSelectedQuestions] = useState<Question[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -49,11 +53,12 @@ const TableQuestions: FC = () => {
 
   // --- Store & Hooks ---
   const allQuestions = useQuestionsStore((state) => state.allQuestions);
-  const { handleDelete, isLoading: isDeletingDuplicate } = useDeleteDoc(QUESTIONS_COLLECTION);
+  const { handleDelete, isLoading: isDeletingDuplicate } =
+    useDeleteDoc(QUESTIONS_COLLECTION);
   const { modules } = useModules();
   const duplicateGroups = useMemo(
     () => findDuplicateQuestions(allQuestions),
-    [allQuestions]
+    [allQuestions],
   );
 
   const moduleFilterOptions = useMemo(
@@ -64,7 +69,7 @@ const TableQuestions: FC = () => {
         value: getFormationValue(module.title),
       })),
     ],
-    [modules]
+    [modules],
   );
 
   const filteredQuestions = useMemo(
@@ -72,7 +77,7 @@ const TableQuestions: FC = () => {
       moduleFilter
         ? allQuestions.filter((question) => question.type === moduleFilter)
         : allQuestions,
-    [allQuestions, moduleFilter]
+    [allQuestions, moduleFilter],
   );
 
   // --- Handlers ---
@@ -87,11 +92,11 @@ const TableQuestions: FC = () => {
   };
 
   const handleToggleSelection = (question: Question) => {
-    const isSelected = selectedQuestions.some(q => q.id === question.id);
+    const isSelected = selectedQuestions.some((q) => q.id === question.id);
     if (isSelected) {
-      setSelectedQuestions(prev => prev.filter(q => q.id !== question.id));
+      setSelectedQuestions((prev) => prev.filter((q) => q.id !== question.id));
     } else {
-      setSelectedQuestions(prev => [...prev, question]);
+      setSelectedQuestions((prev) => [...prev, question]);
     }
   };
 
@@ -127,14 +132,18 @@ const TableQuestions: FC = () => {
   };
 
   // --- Table Config ---
-  const columns = useMemo(() => useQuestionColumns({
-    onSelect: handleSelectQuestion,
-    onDeleteRequest: handleDeleteRequest,
-    selection: {
-      selected: selectedQuestions,
-      onToggle: handleToggleSelection,
-    }
-  }), [selectedQuestions]);
+  const columns = useMemo(
+    () =>
+      useQuestionColumns({
+        onSelect: handleSelectQuestion,
+        onDeleteRequest: handleDeleteRequest,
+        selection: {
+          selected: selectedQuestions,
+          onToggle: handleToggleSelection,
+        },
+      }),
+    [selectedQuestions],
+  );
 
   const table = useReactTable({
     data: filteredQuestions,
@@ -168,16 +177,21 @@ const TableQuestions: FC = () => {
                 setSelectedQuestion={setSelectedQuestion}
                 selectedQuestion={selectedQuestion}
                 importModuleType={moduleFilter}
-                importModule={modules.find((module) => getFormationValue(module.title) === moduleFilter)}
+                importModule={modules.find(
+                  (module) => getFormationValue(module.title) === moduleFilter,
+                )}
               />
-              {duplicateGroups.length > 0 && (
+
+              {/* {duplicateGroups.length > 0 && ( */}
+              <div className="d-flex gap-05 justify-content-end mb-1">
                 <Button
                   label={`Doublons (${duplicateGroups.length})`}
                   style={Button_Style.OUTLINED}
                   onClick={() => setIsDuplicatesModalOpen(true)}
                   icon={<Copy size={16} />}
                 />
-              )}
+              </div>
+              {/* )} */}
             </div>
             <div className="d-flex gap-05">
               <Select
@@ -227,8 +241,8 @@ const TableQuestions: FC = () => {
           type="error"
         >
           <p>
-            {selectedQuestion 
-              ? "Are you sure you want to delete this question?" 
+            {selectedQuestion
+              ? "Are you sure you want to delete this question?"
               : `Are you sure you want to delete ${selectedQuestions.length} questions?`}
           </p>
         </Modal>
