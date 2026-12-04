@@ -1,0 +1,2 @@
+import{s}from"./index-s-sy0aoe.js";const l=({value:e,label:r,icon:c,variant:a="default",className:d="",isFeatured:i=!1,action:t})=>s.jsxs("div",{className:`stat-card ${a!=="default"?a:""} ${i?"is-featured":""} ${d}`.trim(),children:[s.jsx("div",{className:"icon-container",children:c}),s.jsxs("div",{className:"stat-content",children:[s.jsx("strong",{children:e}),s.jsx("span",{children:r})]}),t&&s.jsx("div",{className:"stat-card__action",children:t})]});export{l as S};
+//# sourceMappingURL=StatCard-DqDoP3LD.js.map
