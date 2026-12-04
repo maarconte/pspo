@@ -92,6 +92,11 @@ describe('Admin dashboard page', () => {
     expect(screen.getByRole('link', { name: /Questions/ })).toBe(counter('questions'));
   });
 
+  it('links to the ROTI page', () => {
+    renderPage();
+    expect(screen.getByRole('link', { name: /ROTI/ })).toHaveAttribute('href', '/admin/roti');
+  });
+
   it('keeps the other counters when one count fails', async () => {
     state.failing.add('users');
     renderPage();

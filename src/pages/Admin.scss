@@ -24,6 +24,11 @@
     box-shadow: 0 6px 20px rgba($primary-600, 0.3);
   }
 
+  // Shortcut on the right of the hero, like "Admin modules" on Edit Questions.
+  &__hero-action {
+    margin-left: auto;
+  }
+
   &__title {
     font-size: 1.75rem;
     font-weight: 800;
