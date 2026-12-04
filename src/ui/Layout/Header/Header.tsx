@@ -47,11 +47,6 @@ const Header: FC<HeaderProps> = () => {
                   ROTI
                 </Link>
               )}
-              {isAdmin && (
-                <Link to="/admin/users" className="nav-link">
-                  Manage users
-                </Link>
-              )}
               <Link to="/support" className="nav-link nav-link--support">
                 <Bug size={24} />
                 <span>Support</span>
