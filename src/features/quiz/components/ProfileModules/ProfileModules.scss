@@ -1,0 +1,113 @@
+@use "../../../../assets/scss/variables" as *;
+
+// Same look as the "My Quizzes" block of the profile.
+.profile-modules {
+  margin-top: 3rem;
+
+  &__title {
+    margin-bottom: 2rem;
+    font-weight: 700;
+  }
+
+  // Fits its content instead of spanning the page.
+  &__card {
+    width: fit-content;
+    max-width: 100%;
+    background: #fff;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    overflow-x: auto;
+
+    @media (max-width: 768px) {
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  &__table {
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    thead th {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $primary-700;
+      border-bottom: 1px solid $primary-50;
+    }
+
+    tbody tr + tr {
+      border-top: 1px solid $primary-50;
+    }
+
+    tbody th {
+      font-weight: 700;
+    }
+
+    th:first-child,
+    td:first-child {
+      padding-left: 0;
+    }
+
+    th:last-child,
+    td:last-child {
+      padding-right: 0;
+    }
+  }
+
+  &__status {
+    // Overrides the global select (full width, 42px height, bottom margin).
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+
+    &--later {
+      background: $primary-50;
+      color: $primary-700;
+    }
+
+    &--inProgress {
+      background: $warning-50;
+      color: $warning-500;
+    }
+
+    &--certified {
+      background: $success-50;
+      color: $success-500;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $primary-500;
+      outline-offset: 2px;
+    }
+  }
+
+  &__actions {
+    text-align: right;
+  }
+
+  @media (max-width: 768px) {
+    &__table {
+      th,
+      td {
+        padding: 0.6rem 0.5rem;
+      }
+    }
+  }
+}

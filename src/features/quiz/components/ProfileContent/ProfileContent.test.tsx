@@ -31,6 +31,13 @@ vi.mock('../ProfileBookmarks/ProfileBookmarks', () => ({
 vi.mock('../ProfileErrors/ProfileErrors', () => ({
   default: ({ history }: { history: QuizSessionStat[] }) => <p>errors {formations(history)}</p>,
 }));
+vi.mock('../ProfileModules/ProfileModules', () => ({
+  default: ({ userId, sessions }: { userId: string; sessions: QuizSessionStat[] }) => (
+    <p>
+      modules {userId} {formations(sessions)}
+    </p>
+  ),
+}));
 vi.mock('../ProfileQuizzes/ProfileQuizzes', () => ({
   default: ({ history, activeModule }: { history: QuizSessionStat[]; activeModule: string }) => (
     <p>
@@ -55,7 +62,7 @@ const session = (id: string, formation: string, day: number): QuizSessionStat =>
 
 const history = [session('a', 'pspo-I', 1), session('b', 'PSM-I', 2)];
 
-const renderContent = (state?: unknown) =>
+const renderContent = (state?: unknown, readOnly = false) =>
   render(
     <MemoryRouter initialEntries={[{ pathname: '/profile', state }]}>
       <ProfileContent
@@ -65,6 +72,7 @@ const renderContent = (state?: unknown) =>
         error={null}
         refetch={vi.fn()}
         getReviewPath={(id) => id}
+        readOnly={readOnly}
       />
     </MemoryRouter>,
   );
@@ -116,5 +124,17 @@ describe('ProfileContent', () => {
   it('falls back to all modules for a tab without sessions', () => {
     renderContent({ tab: 'gone' });
     expect(screen.getByText(/^all-overview pspo-I,PSM-I/)).toBeInTheDocument();
+  });
+
+  it('shows the My Modules block on the All tab only', () => {
+    renderContent();
+    expect(screen.getByText('modules me pspo-I,PSM-I')).toBeInTheDocument();
+    fireEvent.click(tab('PSM-I'));
+    expect(screen.queryByText(/^modules /)).not.toBeInTheDocument();
+  });
+
+  it("hides the My Modules block on another user's profile", () => {
+    renderContent(undefined, true);
+    expect(screen.queryByText(/^modules /)).not.toBeInTheDocument();
   });
 });

@@ -16,6 +16,7 @@ import type { QuizSessionStat } from "../../../../utils/types";
 import QuizStatsChart from "../QuizStatsChart/QuizStatsChart";
 import StatsOverview from "../QuizStatsChart/StatsOverview";
 import AllModulesOverview from "../QuizStatsChart/AllModulesOverview";
+import ProfileModules from "../ProfileModules/ProfileModules";
 import { useUserCertifications } from "../../hooks/useUserCertifications";
 
 interface ProfileContentProps {
@@ -89,6 +90,11 @@ export default function ProfileContent({
             />
           ) : (
             <StatsOverview data={moduleHistory} />
+          )}
+
+          {/* Module statuses are the user's own choices: not shown to a teacher. */}
+          {isAllTab && !readOnly && (
+            <ProfileModules userId={userId} sessions={sessions} />
           )}
 
           {/* Progress, bookmarks and errors only make sense within one module. */}
