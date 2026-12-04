@@ -1,7 +1,11 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RotiEntry } from '../../types/roti.types';
-import { computeRotiStats, listRotiFormations } from '../../utils/roti.utils';
+import {
+  computeRotiScoreBreakdown,
+  computeRotiStats,
+  listRotiFormations,
+} from '../../utils/roti.utils';
 
 vi.mock('../../hooks/useRotiStats', () => ({ useRotiStats: vi.fn() }));
 
@@ -21,6 +25,7 @@ const entry = (id: string, score: number, ms: number, extra: Partial<RotiEntry> 
 const mockHook = (entries: RotiEntry[], over: Record<string, unknown> = {}) =>
   vi.mocked(useRotiStats).mockReturnValue({
     stats: computeRotiStats(entries),
+    breakdown: computeRotiScoreBreakdown(entries),
     formations: listRotiFormations(entries),
     isLoading: false,
     error: null,
@@ -94,5 +99,47 @@ describe('RotiStats', () => {
     mockHook([entry('a', 4, 1)]);
     render(<RotiStats />);
     expect(screen.queryByLabelText('Module')).toBeNull();
+  });
+
+  describe('module split tooltip', () => {
+    const entries = () => [
+      entry('a', 5, 1, { formation: 'psm' }),
+      entry('b', 5, 2, { formation: 'pspo-I' }),
+      entry('c', 5, 3, { formation: 'pspo-I' }),
+      entry('d', 5, 4),
+      entry('e', 2, 5, { formation: 'psm' }),
+    ];
+    const row = (score: number) =>
+      document.querySelector(`.roti-stats__distribution li[data-score="${score}"]`) as HTMLElement;
+
+    it('shows how a score splits across modules on hover, most frequent first', async () => {
+      mockHook(entries());
+      render(<RotiStats />);
+
+      fireEvent.mouseOver(row(5));
+      const tooltip = await screen.findByRole('tooltip');
+      const lines = [...tooltip.querySelectorAll('li')].map((li) => li.textContent);
+      expect(lines).toEqual(['PSPO-I: 2 (50%)', 'psm: 1 (25%)', 'No module: 1 (25%)']);
+    });
+
+    it('opens on keyboard focus too, and only on scores that have ratings', async () => {
+      mockHook(entries());
+      render(<RotiStats />);
+
+      expect(row(4)).not.toHaveAttribute('tabindex');
+      expect(row(2)).toHaveAttribute('tabindex', '0');
+      fireEvent.focus(row(2));
+      expect(await screen.findByRole('tooltip')).toHaveTextContent('psm: 1 (100%)');
+    });
+
+    it('is not offered once a module is selected', async () => {
+      mockHook(entries());
+      render(<RotiStats />);
+      fireEvent.change(screen.getByLabelText('Module'), { target: { value: 'psm' } });
+
+      expect(row(5)).not.toHaveAttribute('tabindex');
+      fireEvent.mouseOver(row(5));
+      await waitFor(() => expect(screen.queryByRole('tooltip')).toBeNull());
+    });
   });
 });

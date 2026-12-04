@@ -2,12 +2,25 @@ import "./style.scss";
 
 import { MessageSquare, Star, Users } from "lucide-react";
 import { useState } from "react";
+import { Tooltip, Whisper } from "rsuite";
 import { getFormationLabel } from "../../../../utils/helpers/formationLabel";
 import StatCard from "../../../../ui/StatCard/StatCard";
 import { useRotiStats } from "../../hooks/useRotiStats";
-import { ROTI_SCORES, type RotiEntry } from "../../types/roti.types";
+import { ROTI_SCORES, type RotiEntry, type RotiModuleCount } from "../../types/roti.types";
 
 const MAX_COMMENTS = 10;
+
+/** Tooltip body: how one score's ratings split across modules. */
+const ModuleSplit = ({ modules, total }: { modules: RotiModuleCount[]; total: number }) => (
+  <ul className="roti-stats__module-split">
+    {modules.map(({ formation, count }) => (
+      <li key={formation ?? "none"}>
+        {formation ? getFormationLabel(formation) : "No module"}: {count} (
+        {Math.round((count / total) * 100)}%)
+      </li>
+    ))}
+  </ul>
+);
 
 const formatDate = (entry: RotiEntry): string =>
   entry.createdAt?.toDate?.().toLocaleDateString("en-GB") ?? "";
@@ -15,7 +28,7 @@ const formatDate = (entry: RotiEntry): string =>
 /** Admin block: ROTI ratings submitted from the end-of-quiz pop-up and the ROTI page. */
 export default function RotiStats() {
   const [formation, setFormation] = useState("");
-  const { stats, formations, isLoading, error } = useRotiStats(formation || undefined);
+  const { stats, breakdown, formations, isLoading, error } = useRotiStats(formation || undefined);
 
   if (error) {
     return (
@@ -82,8 +95,12 @@ export default function RotiStats() {
           <ul className="roti-stats__distribution" aria-label="Ratings distribution">
             {[...ROTI_SCORES].reverse().map((score) => {
               const count = stats.distribution[score];
-              return (
-                <li key={score} data-score={score}>
+              const row = (
+                <li
+                  key={score}
+                  data-score={score}
+                  tabIndex={!formation && count > 0 ? 0 : undefined}
+                >
                   <span className="roti-stats__score">{score}</span>
                   <span className="roti-stats__bar-track">
                     <span
@@ -95,6 +112,22 @@ export default function RotiStats() {
                     {count} ({Math.round((count / stats.total) * 100)}%)
                   </span>
                 </li>
+              );
+              // "All modules" view: hover or focus a score to see which modules gave it.
+              if (formation || count === 0) return row;
+              return (
+                <Whisper
+                  key={score}
+                  placement="top"
+                  trigger={["hover", "focus"]}
+                  speaker={
+                    <Tooltip>
+                      <ModuleSplit modules={breakdown[score]} total={count} />
+                    </Tooltip>
+                  }
+                >
+                  {row}
+                </Whisper>
               );
             })}
           </ul>

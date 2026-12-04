@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { subscribeToRoti } from '../api/roti.api';
 import type { RotiEntry } from '../types/roti.types';
-import { computeRotiStats, listRotiFormations } from '../utils/roti.utils';
+import {
+  computeRotiScoreBreakdown,
+  computeRotiStats,
+  listRotiFormations,
+} from '../utils/roti.utils';
 
 /**
  * Live ROTI stats. `formation` narrows them to one module; leave it out for
@@ -30,5 +34,12 @@ export const useRotiStats = (formation?: string) => {
     formation ? entries.filter((e) => e.formation === formation) : entries,
   );
 
-  return { stats, formations: listRotiFormations(entries), isLoading, error };
+  return {
+    stats,
+    /** Per-score split across modules, over every rating (meant for the "All modules" view). */
+    breakdown: computeRotiScoreBreakdown(entries),
+    formations: listRotiFormations(entries),
+    isLoading,
+    error,
+  };
 };

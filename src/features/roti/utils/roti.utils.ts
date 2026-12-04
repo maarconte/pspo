@@ -4,6 +4,7 @@ import {
   ROTI_SCORES,
   type RotiEntry,
   type RotiScore,
+  type RotiScoreBreakdown,
   type RotiStats,
 } from '../types/roti.types';
 
@@ -55,3 +56,28 @@ export const getRotiDocId = (uid: string, date: Date = new Date()): string =>
 /** Distinct formations found in the ratings, sorted (entries without one are skipped). */
 export const listRotiFormations = (entries: RotiEntry[]): string[] =>
   [...new Set(entries.map((e) => e.formation).filter((f): f is string => !!f))].sort();
+
+/**
+ * Splits each score's ratings by module, most frequent first (ties by module
+ * name). Ratings without a module are grouped under a null formation.
+ */
+export const computeRotiScoreBreakdown = (entries: RotiEntry[]): RotiScoreBreakdown => {
+  const breakdown = Object.fromEntries(
+    ROTI_SCORES.map((score) => {
+      const counts = new Map<string | null, number>();
+      for (const entry of entries) {
+        if (entry.score !== score) continue;
+        const key = entry.formation || null;
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+      const sorted = [...counts]
+        .map(([formation, count]) => ({ formation, count }))
+        .sort(
+          (a, b) =>
+            b.count - a.count || (a.formation ?? '\uffff').localeCompare(b.formation ?? '\uffff'),
+        );
+      return [score, sorted];
+    }),
+  );
+  return breakdown as RotiScoreBreakdown;
+};

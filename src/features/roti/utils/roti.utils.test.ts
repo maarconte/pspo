@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { RotiEntry } from '../types/roti.types';
 import {
   canComment,
+  computeRotiScoreBreakdown,
   computeRotiStats,
   getRotiDocId,
   getRotiMonthKey,
@@ -77,5 +78,30 @@ describe('listRotiFormations', () => {
   it('returns the distinct formations, sorted, ignoring entries without one', () => {
     const e = (formation?: string | null) => ({ formation }) as unknown as RotiEntry;
     expect(listRotiFormations([e('psm'), e('pspo-I'), e('psm'), e(null), e()])).toEqual(['psm', 'pspo-I']);
+  });
+});
+
+describe('computeRotiScoreBreakdown', () => {
+  const rated = (score: number, formation?: string | null) =>
+    ({ id: `${score}-${formation}`, score, formation }) as unknown as RotiEntry;
+
+  it('splits each score by module, most frequent first, ties by name, no module last', () => {
+    const breakdown = computeRotiScoreBreakdown([
+      rated(5, 'psm'),
+      rated(5, 'pspo-I'),
+      rated(5, 'pspo-I'),
+      rated(5, null),
+      rated(5, 'apo'),
+      rated(5),
+      rated(2, 'psm'),
+    ]);
+    expect(breakdown[5]).toEqual([
+      { formation: 'pspo-I', count: 2 },
+      { formation: null, count: 2 },
+      { formation: 'apo', count: 1 },
+      { formation: 'psm', count: 1 },
+    ]);
+    expect(breakdown[2]).toEqual([{ formation: 'psm', count: 1 }]);
+    expect(breakdown[1]).toEqual([]);
   });
 });

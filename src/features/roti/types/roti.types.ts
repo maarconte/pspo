@@ -46,3 +46,13 @@ export interface RotiStats {
   /** Ratings carrying a comment, newest first. */
   comments: RotiEntry[];
 }
+
+/** Number of ratings one module received for a given score. */
+export interface RotiModuleCount {
+  /** Formation value (e.g. "pspo-I"); null for ratings without a module. */
+  formation: string | null;
+  count: number;
+}
+
+/** Per-score split of the ratings across modules, most frequent module first. */
+export type RotiScoreBreakdown = Record<RotiScore, RotiModuleCount[]>;
