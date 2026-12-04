@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { useQuizActivity } from "../../hooks/useAdminDashboard";
 import type { ChartPeriod, QuizActivityBucket } from "../../types/dashboard.types";
-import { formatPeriodTitle, getPeriodRange, shiftPeriod } from "../../utils/dashboard.utils";
+import { formatPeriodTitle, getPeriodRange } from "../../utils/dashboard.utils";
 
 const PERIOD_OPTIONS: { value: ChartPeriod; label: string }[] = [
   { value: "month", label: "Month" },
@@ -25,23 +25,25 @@ const BUCKET_UNIT: Record<ChartPeriod, string> = {
   year: "per month",
 };
 
-const firstOfThisMonth = () => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), 1);
-};
-
 /**
- * Bar chart of quizzes completed (signed-in users only), browsable by month
- * (bars per day), quarter (per week) or year (per month).
+ * Bar chart of quizzes completed (signed-in users only) over a rolling window
+ * ending today: last 30 days (bars per day), last 13 weeks (per week, the
+ * default) or last 12 months (per month). Arrows move one whole window back
+ * or forward.
  */
 export default function QuizActivityChart() {
-  const [period, setPeriod] = useState<ChartPeriod>("month");
-  const [anchor, setAnchor] = useState(firstOfThisMonth);
-  const { data = [], isLoading, isError } = useQuizActivity(period, anchor);
+  const [period, setPeriod] = useState<ChartPeriod>("quarter");
+  // 0 = window ending today, -1 = the one before, etc.
+  const [offset, setOffset] = useState(0);
+  const { data = [], isLoading, isError } = useQuizActivity(period, offset);
 
   const total = data.reduce((sum, bucket) => sum + bucket.count, 0);
-  const isCurrentPeriod = getPeriodRange(period, anchor).end > new Date();
-  const title = formatPeriodTitle(period, anchor);
+  const title = formatPeriodTitle(period, getPeriodRange(period, offset));
+
+  const changePeriod = (next: ChartPeriod) => {
+    setPeriod(next);
+    setOffset(0);
+  };
 
   return (
     <section className="admin-dashboard__panel quiz-activity" aria-labelledby="admin-quizzes-chart-title">
@@ -59,7 +61,7 @@ export default function QuizActivityChart() {
           <button
             type="button"
             className="quiz-activity__arrow"
-            onClick={() => setAnchor((a) => shiftPeriod(period, a, -1))}
+            onClick={() => setOffset((o) => o - 1)}
             aria-label="Previous period"
           >
             <ChevronLeft size={20} />
@@ -67,8 +69,8 @@ export default function QuizActivityChart() {
           <button
             type="button"
             className="quiz-activity__arrow"
-            onClick={() => setAnchor((a) => shiftPeriod(period, a, 1))}
-            disabled={isCurrentPeriod}
+            onClick={() => setOffset((o) => o + 1)}
+            disabled={offset >= 0}
             aria-label="Next period"
           >
             <ChevronRight size={20} />
@@ -79,7 +81,7 @@ export default function QuizActivityChart() {
         </div>
 
         <label className="quiz-activity__select">
-          <select aria-label="Period" value={period} onChange={(e) => setPeriod(e.target.value as ChartPeriod)}>
+          <select aria-label="Period" value={period} onChange={(e) => changePeriod(e.target.value as ChartPeriod)}>
             {PERIOD_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}

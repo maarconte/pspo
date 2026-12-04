@@ -182,16 +182,16 @@ const TableQuestions: FC = () => {
                 )}
               />
 
-              {/* {duplicateGroups.length > 0 && ( */}
-              <div className="d-flex gap-05 justify-content-end mb-1">
-                <Button
-                  label={`Doublons (${duplicateGroups.length})`}
-                  style={Button_Style.OUTLINED}
-                  onClick={() => setIsDuplicatesModalOpen(true)}
-                  icon={<Copy size={16} />}
-                />
-              </div>
-              {/* )} */}
+              {duplicateGroups.length > 0 && (
+                <div className="d-flex gap-05 justify-content-end mb-1">
+                  <Button
+                    label={`Doublons (${duplicateGroups.length})`}
+                    style={Button_Style.OUTLINED}
+                    onClick={() => setIsDuplicatesModalOpen(true)}
+                    icon={<Copy size={16} />}
+                  />
+                </div>
+              )}
             </div>
             <div className="d-flex gap-05">
               <Select

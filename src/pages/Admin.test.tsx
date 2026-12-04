@@ -100,22 +100,29 @@ describe('Admin dashboard page', () => {
     expect(await within(counter('questions')).findByText('120')).toBeInTheDocument();
   });
 
-  it('shows the current month by default and switches period', async () => {
+  it('shows the last quarter by default, rolling up to today, and switches period', async () => {
     renderPage();
-    const now = new Date();
-    const monthTitle = now.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+    const fmt = (d: Date, withYear = true) =>
+      d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(withYear ? { year: 'numeric' } : {}) });
+    const today = new Date();
+    const quarterStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 90);
+    const sameYear = quarterStart.getFullYear() === today.getFullYear();
 
-    expect(screen.getByText(monthTitle)).toBeInTheDocument();
-    expect(await screen.findByText('2 quizzes, per day')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Period' })).toHaveValue('quarter');
+    expect(screen.getByText(`${fmt(quarterStart, !sameYear)} – ${fmt(today)}`)).toBeInTheDocument();
+    expect(await screen.findByText('2 quizzes, per week')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next period' })).toBeDisabled();
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: 'year' } });
-    expect(screen.getByText(String(now.getFullYear()))).toBeInTheDocument();
-    expect(await screen.findByText('2 quizzes, per month')).toBeInTheDocument();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: 'month' } });
+    expect(await screen.findByText('2 quizzes, per day')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous period' }));
-    expect(screen.getByText(String(now.getFullYear() - 1))).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Next period' })).toBeEnabled();
+
+    // Another period starts again from the window ending today.
+    fireEvent.change(screen.getByRole('combobox', { name: 'Period' }), { target: { value: 'year' } });
+    expect(screen.getByRole('button', { name: 'Next period' })).toBeDisabled();
+    expect(await screen.findByText('2 quizzes, per month')).toBeInTheDocument();
   });
 
   it('shows the info message with the 30-day notice', async () => {

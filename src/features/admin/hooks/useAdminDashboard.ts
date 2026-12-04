@@ -15,14 +15,14 @@ export const useAdminCount = (counter: AdminCounter) =>
     queryFn: () => getCollectionCount(counter),
   });
 
-/** Quizzes completed in the period containing `anchor`, bucketed for the chart. */
-export const useQuizActivity = (period: ChartPeriod, anchor: Date) => {
-  const { start, end } = getPeriodRange(period, anchor);
+/** Quizzes completed in a rolling window (offset 0 ends today), bucketed for the chart. */
+export const useQuizActivity = (period: ChartPeriod, offset: number) => {
+  const range = getPeriodRange(period, offset);
   return useQuery({
-    queryKey: ['admin', 'quizActivity', period, toDayKey(start)],
+    queryKey: ['admin', 'quizActivity', period, toDayKey(range.start)],
     queryFn: async () => {
-      const timestamps = await getQuizTimestampsBetween(start, end);
-      return buildQuizActivity(timestamps, period, anchor);
+      const timestamps = await getQuizTimestampsBetween(range.start, range.end);
+      return buildQuizActivity(timestamps, period, range);
     },
   });
 };

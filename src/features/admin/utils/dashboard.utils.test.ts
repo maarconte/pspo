@@ -8,7 +8,6 @@ import {
   isInfoMessageForUser,
   isInfoMessageLive,
   isSessionFromEnv,
-  shiftPeriod,
   toDayKey,
 } from './dashboard.utils';
 
@@ -18,71 +17,74 @@ describe('dashboard utils', () => {
   const now = new Date(2026, 10, 28, 15, 30); // 28 Nov 2026, local time
 
   describe('periods', () => {
-    it('computes the calendar range of a month, quarter and year', () => {
-      expect(getPeriodRange('month', now)).toEqual({ start: new Date(2026, 10, 1), end: new Date(2026, 11, 1) });
-      expect(getPeriodRange('quarter', now)).toEqual({ start: new Date(2026, 9, 1), end: new Date(2027, 0, 1) });
-      expect(getPeriodRange('year', now)).toEqual({ start: new Date(2026, 0, 1), end: new Date(2027, 0, 1) });
+    it('computes rolling windows ending today', () => {
+      expect(getPeriodRange('month', 0, now)).toEqual({ start: new Date(2026, 9, 30), end: new Date(2026, 10, 29) });
+      expect(getPeriodRange('quarter', 0, now)).toEqual({ start: new Date(2026, 7, 30), end: new Date(2026, 10, 29) });
+      expect(getPeriodRange('year', 0, now)).toEqual({ start: new Date(2025, 11, 1), end: new Date(2026, 11, 1) });
     });
 
-    it('moves by whole periods across year boundaries', () => {
-      const jan31 = new Date(2026, 0, 31);
-      expect(shiftPeriod('month', jan31, 1)).toEqual(new Date(2026, 1, 1));
-      expect(shiftPeriod('quarter', now, 1)).toEqual(new Date(2027, 1, 1));
-      expect(getPeriodRange('quarter', shiftPeriod('quarter', now, 1)).start).toEqual(new Date(2027, 0, 1));
-      expect(shiftPeriod('year', now, -1).getFullYear()).toBe(2025);
+    it('moves by whole windows, across year boundaries', () => {
+      expect(getPeriodRange('month', -1, now)).toEqual({ start: new Date(2026, 8, 30), end: new Date(2026, 9, 30) });
+      expect(getPeriodRange('quarter', -1, now).end).toEqual(new Date(2026, 7, 30));
+      expect(getPeriodRange('year', -1, now)).toEqual({ start: new Date(2024, 11, 1), end: new Date(2025, 11, 1) });
     });
 
-    it('formats the period title', () => {
-      expect(formatPeriodTitle('month', now)).toBe('November 2026');
-      expect(formatPeriodTitle('quarter', now)).toBe('Q4 2026');
-      expect(formatPeriodTitle('year', now)).toBe('2026');
+    it('formats the window title', () => {
+      expect(formatPeriodTitle('month', getPeriodRange('month', 0, now))).toBe('30 Oct – 28 Nov 2026');
+      expect(formatPeriodTitle('quarter', getPeriodRange('quarter', 0, now))).toBe('30 Aug – 28 Nov 2026');
+      expect(formatPeriodTitle('year', getPeriodRange('year', 0, now))).toBe('Dec 2025 – Nov 2026');
+      const jan = new Date(2027, 0, 10);
+      expect(formatPeriodTitle('month', getPeriodRange('month', 0, jan))).toBe('12 Dec 2026 – 10 Jan 2027');
     });
   });
 
   describe('buildQuizActivity', () => {
-    it('has one zero-filled bar per day for a month', () => {
-      const buckets = buildQuizActivity([], 'month', now);
+    it('has one zero-filled bar per day over the last 30 days', () => {
+      const buckets = buildQuizActivity([], 'month', getPeriodRange('month', 0, now));
       expect(buckets).toHaveLength(30);
-      expect(buckets[0]).toMatchObject({ key: '2026-11-01', label: '1', count: 0 });
-      expect(buckets[29].key).toBe('2026-11-30');
+      expect(buckets[0]).toMatchObject({ key: '2026-10-30', label: '30 Oct', count: 0 });
+      expect(buckets[29].key).toBe('2026-11-28');
     });
 
-    it('counts per local day and ignores timestamps outside the period', () => {
+    it('counts per local day and ignores timestamps outside the window', () => {
       const buckets = buildQuizActivity(
         [
           new Date(2026, 10, 28, 0, 5).getTime(),
           new Date(2026, 10, 28, 23, 59).getTime(),
-          new Date(2026, 10, 1).getTime(),
-          new Date(2026, 9, 31, 23, 59).getTime(), // previous month
-          new Date(2026, 11, 1).getTime(), // next month
+          new Date(2026, 9, 30).getTime(),
+          new Date(2026, 9, 29, 23, 59).getTime(), // day before the window
+          new Date(2026, 10, 29).getTime(), // tomorrow
         ],
         'month',
-        now,
+        getPeriodRange('month', 0, now),
       );
       expect(buckets.find((b) => b.key === '2026-11-28')?.count).toBe(2);
       expect(buckets[0].count).toBe(1);
       expect(buckets.reduce((s, b) => s + b.count, 0)).toBe(3);
     });
 
-    it('uses Monday-based weeks clipped to the quarter', () => {
+    it('has 13 full 7-day bars over the quarter, the last one ending today', () => {
       const buckets = buildQuizActivity(
-        [new Date(2026, 9, 1, 10).getTime(), new Date(2026, 9, 5, 10).getTime(), new Date(2026, 11, 31).getTime()],
+        [new Date(2026, 7, 30, 10).getTime(), new Date(2026, 10, 28, 20).getTime()],
         'quarter',
-        now,
+        getPeriodRange('quarter', 0, now),
       );
-      // 1 Oct 2026 is a Thursday: the first week is clipped to start on it.
-      expect(buckets[0]).toMatchObject({ key: '2026-10-01', count: 1, tooltip: 'Week of 1 Oct – 4 Oct' });
-      expect(buckets[1]).toMatchObject({ key: '2026-10-05', count: 1 });
-      expect(buckets[buckets.length - 1]).toMatchObject({ key: '2026-12-28', count: 1 });
-      expect(buckets[buckets.length - 1].tooltip).toBe('Week of 28 Dec – 31 Dec');
+      expect(buckets).toHaveLength(13);
+      expect(buckets[0]).toMatchObject({ key: '2026-08-30', count: 1, tooltip: '30 Aug – 5 Sept' });
+      expect(buckets[12]).toMatchObject({ key: '2026-11-22', count: 1, tooltip: '22 Nov – 28 Nov' });
     });
 
-    it('has one bar per month for a year', () => {
-      const buckets = buildQuizActivity([new Date(2026, 10, 22).getTime()], 'year', now);
+    it('has one bar per month over the last 12 months', () => {
+      const buckets = buildQuizActivity(
+        [new Date(2026, 10, 22).getTime(), new Date(2025, 11, 3).getTime()],
+        'year',
+        getPeriodRange('year', 0, now),
+      );
       expect(buckets.map((b) => b.label)).toEqual([
-        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov', 'Dec',
+        'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sept', 'Oct', 'Nov',
       ]);
-      expect(buckets[10].count).toBe(1);
+      expect(buckets[0]).toMatchObject({ tooltip: 'December 2025', count: 1 });
+      expect(buckets[11].count).toBe(1);
     });
   });
 

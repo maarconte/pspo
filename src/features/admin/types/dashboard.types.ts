@@ -17,7 +17,10 @@ export interface InfoMessage {
 /** Collections counted on the admin dashboard. */
 export type AdminCounter = 'questions' | 'users' | 'modules';
 
-/** Granularity of the quiz activity chart. */
+/**
+ * Window of the quiz activity chart, rolling up to today: last 30 days (per
+ * day), last 13 weeks (per 7 days) or last 12 months (per month).
+ */
 export type ChartPeriod = 'month' | 'quarter' | 'year';
 
 /** One bar of the quiz activity chart. */
@@ -25,9 +28,9 @@ export interface QuizActivityBucket {
   /** Local `YYYY-MM-DD` of the bucket's first day. */
   key: string;
   start: Date;
-  /** Axis label ("12", "6 Oct", "Nov"). */
+  /** Axis label ("12 Nov", "6 Oct", "Nov"). */
   label: string;
-  /** Tooltip title ("12 Nov", "Week of 6 Oct – 12 Oct", "November 2026"). */
+  /** Tooltip title ("12 Nov", "6 Oct – 12 Oct", "November 2026"). */
   tooltip: string;
   count: number;
 }
