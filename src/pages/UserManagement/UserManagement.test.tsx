@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -62,6 +62,11 @@ describe('UserManagement page', () => {
     state.deleteUser.mockClear();
   });
 
+  it('links back to the admin dashboard', () => {
+    renderPage();
+    expect(screen.getByRole('link', { name: /Back/ })).toHaveAttribute('href', '/admin');
+  });
+
   it('shows only the Users table to teachers, without tabs', () => {
     renderPage('/admin/users?tab=roles');
     expect(screen.queryByRole('tab', { name: 'Roles' })).not.toBeInTheDocument();
@@ -93,7 +98,7 @@ describe('UserManagement page', () => {
       jane,
     ];
     renderPage();
-    const names = screen
+    const names = within(screen.getByRole('table'))
       .getAllByRole('link')
       .map((link) => link.textContent)
       .filter((text) => !text?.includes('@'));

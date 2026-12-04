@@ -1,6 +1,9 @@
 import { Nav } from 'rsuite';
+import { ArrowLeft } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useUserRole } from '../../features/auth/hooks/useUserRole';
+import Button from '../../ui/Button/Button';
+import { Button_Style } from '../../ui/Button/Button.types';
 import UsersTab from './components/UsersTab';
 import RolesTab from './components/RolesTab';
 import './style.scss';
@@ -24,6 +27,12 @@ const UserManagement = () => {
 	return (
 		<div className="user-management">
 			<div className="header-section">
+				<Button
+					label="Back"
+					icon={<ArrowLeft size={16} />}
+					style={Button_Style.OUTLINED}
+					url="/admin"
+				/>
 				<h1>User Management</h1>
 			</div>
 
