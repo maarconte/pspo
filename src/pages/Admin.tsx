@@ -18,24 +18,24 @@ export default function Admin() {
 
         <div className="admin-dashboard__counters">
           <AdminCounterCard
+            counter="modules"
+            label="Modules"
+            icon={<Layers size={24} />}
+            variant="warning"
+            url="/admin/modules"
+          />
+          <AdminCounterCard
             counter="questions"
             label="Questions"
             icon={<FileText size={24} />}
-            editUrl="/admin/questions"
+            url="/admin/questions"
           />
           <AdminCounterCard
             counter="users"
             label="Users"
             icon={<Users size={24} />}
             variant="success"
-            editUrl="/admin/users"
-          />
-          <AdminCounterCard
-            counter="modules"
-            label="Modules"
-            icon={<Layers size={24} />}
-            variant="warning"
-            editUrl="/admin/modules"
+            url="/admin/users"
           />
         </div>
 

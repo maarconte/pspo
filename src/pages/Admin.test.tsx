@@ -76,20 +76,20 @@ describe('Admin dashboard page', () => {
     toast.success.mockClear();
   });
 
-  it('shows the three totals with their Edit shortcuts', async () => {
+  it('shows the three totals in order Modules, Questions, Users, each card linking to its page', async () => {
     renderPage();
 
     expect(await within(counter('questions')).findByText('120')).toBeInTheDocument();
     expect(await within(counter('users')).findByText('42')).toBeInTheDocument();
     expect(await within(counter('modules')).findByText('3')).toBeInTheDocument();
 
-    expect(screen.getByRole('link', { name: 'Edit questions' })).toHaveAttribute('href', '/admin/questions');
-    expect(screen.getByRole('link', { name: 'Edit modules' })).toHaveAttribute('href', '/admin/modules');
-  });
+    const cards = Array.from(document.querySelectorAll('[data-counter]'));
+    expect(cards.map((c) => c.getAttribute('data-counter'))).toEqual(['modules', 'questions', 'users']);
 
-  it('links Users to user management for teachers too', async () => {
-    renderPage();
-    expect(screen.getByRole('link', { name: 'Edit users' })).toHaveAttribute('href', '/admin/users');
+    expect(counter('modules')).toHaveAttribute('href', '/admin/modules');
+    expect(counter('questions')).toHaveAttribute('href', '/admin/questions');
+    expect(counter('users')).toHaveAttribute('href', '/admin/users');
+    expect(screen.getByRole('link', { name: /Questions/ })).toBe(counter('questions'));
   });
 
   it('keeps the other counters when one count fails', async () => {
