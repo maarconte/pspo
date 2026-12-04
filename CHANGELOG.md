@@ -3,6 +3,23 @@
 Toutes les évolutions notables du projet sont documentées ici.
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/).
 
+## [2.13.0] - 2026-12-04
+
+### Ajouté
+
+- Profil, onglets par module : un onglet « All » réunit tous les modules (nombre total de sessions, temps total passé, certifications obtenues), puis un onglet par module avec ses statistiques, sa progression, ses favoris et ses erreurs.
+- Bloc « My Modules » sur l'onglet « All » du profil (STU-36) : chaque module dont l'utilisateur a terminé au moins un quiz, avec un statut modifiable (« Take later », « In progress » par défaut, « Certified » si la certification a été déclarée) et une suppression après confirmation. Un module supprimé réapparaît dès le quiz suivant de ce module.
+- Admin > ROTI, vue « All modules » (STU-37) : une infobulle sur chaque note de la répartition indique comment elle se répartit entre les modules.
+- Page Admin : bouton « ROTI » vers les statistiques ROTI.
+- Admin > Users : bouton « Back » vers la page Admin.
+
+### Modifié
+
+- Page Admin (STU-35) : les trois indicateurs sont dans l'ordre Modules, Questions, Users ; toute la carte est cliquable et une flèche remplace le crayon.
+- Graphique des quiz terminés (STU-38) : vue « Quarter » par défaut, et fenêtres glissantes jusqu'à aujourd'hui (30 derniers jours, 13 dernières semaines, 12 derniers mois) au lieu du mois, du trimestre ou de l'année calendaire.
+- Le lien « Manage users » est retiré de l'en-tête : Admin > Users s'ouvre depuis la page Admin.
+- Le bouton de recherche des questions en double est masqué temporairement sur la page d'édition des questions.
+
 ## [2.12.0] - 2026-11-30
 
 ### Ajouté
